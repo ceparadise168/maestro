@@ -17,15 +17,16 @@ export function sideOf(lm, view) {
 /**
  * @param {Array<Array<{x,y}>>} list 1–2 隻手
  * @param {'front'|'user'|null} lockedView 已穩定的視角
+ * @param {'R'|'L'|null} only 這一課只練這隻手：畫面裡只有一隻手時就當成它，不因左右手誤判而沒反應
  */
-export function assignHands(list, lockedView = null) {
+export function assignHands(list, lockedView = null, only = null) {
   if (!list.length) return { view: lockedView, hands: {}, index: {} };
   const votes = list.filter((lm) => viewOf(lm) === 'front').length;
   const view = lockedView || (votes * 2 >= list.length ? 'front' : 'user');
   const hands = {};
   const index = {};
   const put = (side, i) => { hands[side] = list[i]; index[side] = i; };
-  if (list.length === 1) put(sideOf(list[0], view), 0);
+  if (list.length === 1) put(only || sideOf(list[0], view), 0);
   else {
     const order = [0, 1].sort((a, b) => list[a][9].x - list[b][9].x); // 影像由左到右
     if (view === 'front') { put('R', order[0]); put('L', order[1]); } else { put('L', order[0]); put('R', order[1]); }

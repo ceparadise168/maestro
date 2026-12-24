@@ -8,7 +8,7 @@ import { createCamera } from './camera.js';
 import { createTapDetector, palmSize } from './tapDetector.js';
 import { assignHands, handShape } from './handModel.js';
 import { load, save } from './store.js';
-import { createKeybedAnchor, keyQuads } from './keybed.js';
+import { createKeybedAnchor, keyQuads, keySpot, restKeybed } from './keybed.js';
 import { midiFor, solfegeOf, HAND_NAMES } from './theory.js';
 
 const BONES = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
@@ -59,7 +59,7 @@ export function createStage({ onTap, onHands }) {
       if (free.view === view) viewVotes = 0;
       else if (view === null || ++viewVotes > 12) { view = free.view; viewVotes = 0; }
     }
-    const a = assignHands(px, view);
+    const a = assignHands(px, view, state.hands !== 'both' && !state.strict ? state.hands : null);
     const hands = {};
     const worlds = {};
     for (const s of ['R', 'L']) {
@@ -69,7 +69,7 @@ export function createStage({ onTap, onHands }) {
     }
     const taps = detector.update(hands, f.t);
     const beds = {};
-    for (const s of shown()) beds[s] = anchors[s].update(hands[s], f.t);
+    for (const s of shown()) beds[s] = anchors[s].update(hands[s], f.t) || restKeybed(f.width, f.height, s, view, state.hands === 'both');
     last = { ...f, hands, beds };
     onHands?.({ hands, worlds, width: f.width, height: f.height, view, t: f.t, sizes: Object.fromEntries(Object.entries(hands).map(([k, v]) => [k, palmSize(v)])), shape: Object.fromEntries(Object.entries(worlds).map(([k, v]) => [k, handShape(v)])) });
     for (const tap of taps) if (shown().includes(tap.hand)) emit(tap.hand, tap.finger, tap.t, 'camera', { strength: tap.strength, drop: tap.drop });
@@ -96,7 +96,7 @@ export function createStage({ onTap, onHands }) {
 
     // 1. 琴鍵畫在桌面上
     for (const s of shown()) {
-      if (!state.desk || !beds[s] || !hands[s]) continue;
+      if (!state.desk || !beds[s]) continue;
       const { white, black } = keyQuads(beds[s], s, state.position, view);
       for (const k of white) {
         const id = `${s}${k.finger}`;
@@ -105,7 +105,7 @@ export function createStage({ onTap, onHands }) {
         const want = state.reveal && state.targets.some((t) => t.hand === s && t.finger === k.finger);
         path(ctx, k.poly, X);
         ctx.fillStyle = hot && f.ok === false ? COLOR.fix : hot || want ? FINGER_COLORS[k.finger] : COLOR.cream;
-        ctx.globalAlpha = hot || want ? 0.95 : 0.78;
+        ctx.globalAlpha = hot || want ? 0.95 : hands[s] ? 0.78 : 0.6;
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.lineWidth = 3;
@@ -141,14 +141,18 @@ export function createStage({ onTap, onHands }) {
     ctx.textBaseline = 'middle';
     for (const s of shown()) {
       const lm = hands[s];
-      if (!lm) continue;
-      const gap = Math.hypot(lm[8].x - lm[20].x, lm[8].y - lm[20].y) / 3;
-      const D = Math.max(palmSize(lm) * 0.3, Math.min(palmSize(lm) * 0.5, gap));
+      if (!lm && !state.desk) continue;
+      // 看不到手時，小怪站在琴鍵上等
+      const bed = beds[s];
+      const size0 = lm ? palmSize(lm) : bed.size;
+      const gap = lm ? Math.hypot(lm[8].x - lm[20].x, lm[8].y - lm[20].y) / 3 : Math.abs(bed.e5 - bed.e0) / 5;
+      const D = Math.max(size0 * 0.3, Math.min(size0 * 0.5, gap));
       const r = Math.max(9, D * 0.27);
       TIPS.forEach((i, k) => {
         const f = k + 1;
-        const x = X(lm[i].x);
-        const y = lm[i].y;
+        const at = lm ? lm[i] : keySpot(bed, f);
+        const x = X(at.x);
+        const y = at.y;
         const want = state.reveal && state.targets.some((t) => t.hand === s && t.finger === f);
         const hit = flash[`${s}${f}`];
         const hot = hit && now - hit.t < 320;

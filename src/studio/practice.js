@@ -60,7 +60,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
   function build() {
     const base = full();
     score = st.range ? sliceScore(base, st.range[0], Math.min(st.range[1], base.measures - 1)) : base;
-    stage.configure({ hands: st.hands, position: score.position, hints: lesson.hints });
+    stage.configure({ strict: false, hands: st.hands, position: score.position, hints: lesson.hints });
     drawStaff();
   }
   function drawStaff() {
