@@ -337,7 +337,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     if (setup) { mount(controls); return; }
     if (st.running) { mount(controls, btn(T.stop, () => idle())); return; }
     const seg = (on, label, fn) => h('button', { type: 'button', class: 'seg', 'aria-pressed': String(on), onclick: fn }, label);
-    const re = (patch) => () => { Object.assign(st, patch); st.drill = null; build(); idle(); };
+    const re = (patch) => () => { Object.assign(st, patch); st.drill = null; build(); if (!score.steps.length) { st.range = null; build(); } idle(); };
     const base = full();
     const phrases = [];
     if (base.measures > 4 && !reading) for (let i = 0; i < base.measures; i += 4) phrases.push([i, Math.min(i + 3, base.measures - 1)]);

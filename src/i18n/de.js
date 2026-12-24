@@ -14,9 +14,9 @@ export default {
   fingers: ['', 'Daumen', 'Zeigefinger', 'Mittelfinger', 'Ringfinger', 'kleiner Finger'],
   hands: { R: 'rechte Hand', L: 'linke Hand', both: 'beide Hände' },
   notes: { C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', A: 'A', B: 'H' },
-  by: { beethoven: 'Beethoven', german: 'Deutsches Kinderlied', american: 'Amerikanisches Kinderlied', french: 'Französisches Volkslied', spiritual: 'Afroamerikanisches Spiritual', bohemian: 'Volkslied aus Böhmen', pierpont: 'J. Pierpont' },
+  by: { beethoven: 'Beethoven', german: 'Deutsches Kinderlied', american: 'Amerikanisches Kinderlied', french: 'Französisches Volkslied', spiritual: 'Afroamerikanisches Spiritual', bohemian: 'Volkslied aus Böhmen', pierpont: 'J. Pierpont', english: 'Englisches Kinderlied', parraguez: 'Ismael Parraguez' },
   pieces: {},
-  extra: ['s-bun', 's-mary', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-entchen', 's-cuckoo', 's-twinkle', 's-bun', 's-mary', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: 'Am Anfang darf kein „-“ stehen. Es verlängert den Ton davor.',
     unknown: (tok) => `„${tok}“ kann ich nicht lesen. Möglich sind Tonnamen oder 1–5, 0 (Pause), - (halten), / (halber Schlag), . (punktiert). Es gehen nur die fünf Töne unter der Hand.`,
@@ -156,5 +156,7 @@ export default {
     l12: { title: 'Gleiches Lied, neuer Platz', why: 'Finger 1 spielt nicht immer C. In der G-Lage bleiben die Bewegungen gleich, nur klingt alles höher. So kommt man über alle 88 Tasten.', tips: ['Behalte die Finger bei und schau, wie hoch die Noten jetzt stehen.', 'Nach dieser Lektion lohnen sich echte Tasten.'] },
     's-jingle': { title: 'Jingle Bells' }, 's-mary': { title: 'Mary Had a Little Lamb' }, 's-moon': { title: 'Au clair de la lune' }, 's-hot': { title: 'Hot Cross Buns' }, 's-saints': { title: 'Oh, When the Saints' },
     's-bun': { title: 'Summ, summ, summ' }, 's-ringL': { title: 'Linken Finger 4 aufwecken' }, 's-skips': { title: 'Töne mit Sprüngen' }, 's-readL': { title: 'Note lesen, Finger finden (links)' },
+    's-cuckoo': { title: 'Kuckuck, Kuckuck' }, 's-dodo': { title: 'Fais dodo' }, 's-rhody': { title: 'Go Tell Aunt Rhody' }, 's-twinkle': { title: 'Morgen kommt der Weihnachtsmann' }, 's-london': { title: 'London Bridge' },
+    's-macdonald': { title: 'Old MacDonald' }, 's-entchen': { title: 'Alle meine Entchen' }, 's-pollitos': { title: 'Los pollitos dicen' }, 's-frog': { title: 'Froschgesang' },
   },
 };

@@ -12,9 +12,9 @@ export default {
   fingers: ['', '親指', '人さし指', '中指', '薬指', '小指'],
   hands: { R: '右手', L: '左手', both: '両手' },
   notes: { C: 'ド', D: 'レ', E: 'ミ', F: 'ファ', G: 'ソ', A: 'ラ', B: 'シ' },
-  by: { beethoven: 'ベートーヴェン', german: 'ドイツ民謡', american: 'アメリカの童謡', french: 'フランス民謡', spiritual: 'アメリカの霊歌（スピリチュアル）', bohemian: 'ボヘミア民謡', pierpont: 'J. ピアポント' },
+  by: { beethoven: 'ベートーヴェン', german: 'ドイツ民謡', american: 'アメリカの童謡', french: 'フランス民謡', spiritual: 'アメリカの霊歌（スピリチュアル）', bohemian: 'ボヘミア民謡', pierpont: 'J. ピアポント', english: 'イギリスの童謡', parraguez: 'イスマエル・パラゲス' },
   pieces: { bee: 'beeJa', mary: 'mary3', maryL: 'mary3L', maryG: 'mary3G' },
-  extra: ['s-mary', 's-bun', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-mary', 's-cuckoo', 's-frog', 's-twinkle', 's-bun', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: '「-」から始めることはできません。前の音をのばす記号です。',
     unknown: (tok) => `「${tok}」が読み取れません。ドレミか1〜5、0（休み）、-（のばす）、/（半拍）、.（付点）が使えます。手の下にある5つの音だけです。`,
@@ -154,5 +154,7 @@ export default {
     l12: { title: '同じ曲を、ちがう場所で', why: '1の指がいつもドとは限りません。手をソの位置に移すと、指の動きは同じまま、音だけが高くなります。88鍵のピアノは、こうして手を移しながら弾きます。', tips: ['指はそのまま。五線譜の音がどれだけ高くなったか見てみましょう。', 'このレッスンが終わったら、本物の鍵盤で練習を始めるのによいころです。'] },
     's-jingle': { title: 'ジングルベル' }, 's-mary': { title: 'メリーさんのひつじ' }, 's-moon': { title: '月の光に' }, 's-hot': { title: 'ホット・クロス・バンズ' }, 's-saints': { title: '聖者の行進' },
     's-bun': { title: 'ぶんぶんぶん' }, 's-ringL': { title: '左手の薬指体操' }, 's-skips': { title: '飛ばして弾く' }, 's-readL': { title: '楽譜を見て指をさがす（左手）' },
+    's-cuckoo': { title: 'かっこう' }, 's-dodo': { title: 'フェ・ドド（フランスの子守歌）' }, 's-rhody': { title: 'ローディーおばさん' }, 's-twinkle': { title: 'きらきら星' }, 's-london': { title: 'ロンドン橋' },
+    's-macdonald': { title: 'ゆかいな牧場' }, 's-entchen': { title: 'こがものうた' }, 's-pollitos': { title: 'ひよこのうた' }, 's-frog': { title: 'かえるの合唱' },
   },
 };

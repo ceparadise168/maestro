@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseNotation, buildScore, sliceScore, NotationError } from '../../src/studio/theory.js';
+import { parseNotation, buildScore, relay, sliceScore, NotationError } from '../../src/studio/theory.js';
 import { PIECES, LESSONS, EXTRA_SONGS, resolvePiece, findLesson } from '../../src/studio/content.js';
 import { createWaitSession, judgeTempo, diagnose, isPass } from '../../src/studio/judge.js';
 import { assignHands } from '../../src/studio/handModel.js';
@@ -16,6 +16,11 @@ describe('簡譜', () => {
     expect(parseNotation('1 - - |C').map((n) => [n.degree, n.dur])).toEqual([[1, 3], [1, 1]]);
   });
   it('看不懂就丟出說得清楚的錯誤', () => { expect(() => parseNotation('1 6')).toThrow(NotationError); });
+  it('兩手接力：拆成左右手，合起來一次一個音，順序不變', () => {
+    const p = relay('g a/ b/ C- | 0 D. E/ e');
+    expect([p.R, p.L]).toEqual(['0 0/ 0/ 1- | 0 2. 3/ 0', '3 4/ 5/ 0- | 0 0. 0/ 1']);
+    expect(buildScore(p).steps.map((s) => s.notes.map((n) => [n.hand, n.finger, n.midi]))).toEqual([[['L', 3, 55]], [['L', 2, 57]], [['L', 1, 59]], [['R', 1, 60]], [['R', 2, 62]], [['R', 3, 64]], [['L', 5, 52]]]);
+  });
   it('左手方向相反', () => { expect(buildScore({ L: '1 5' }).steps.map((s) => [s.notes[0].finger, s.notes[0].midi])).toEqual([[5, 48], [1, 55]]); });
 });
 
@@ -23,9 +28,8 @@ describe('教材', () => {
   it('每一首左右手拍數一致、剛好填滿小節', () => {
     for (const [id, p] of Object.entries(PIECES)) {
       if (p.random) continue;
-      for (const h of ['R', 'L']) if (p[h]) expect(parseNotation(p[h]).totalBeats % 4, `${id}.${h}`).toBe(0);
       if (p.R && p.L) expect(parseNotation(p.R).totalBeats, id).toBe(parseNotation(p.L).totalBeats);
-      for (const h of ['R', 'L']) if (p[h]) p[h].split('|').forEach((bar, i) => expect(parseNotation(bar).totalBeats, `${id}.${h} 第${i + 1}小節`).toBe(4));
+      for (const h of ['R', 'L']) if (p[h]) p[h].split('|').forEach((bar, i) => expect(parseNotation(bar).totalBeats, `${id}.${h} 第${i + 1}小節`).toBe(p.beatsPerBar || 4));
     }
   });
   it('每一課都能展開成樂譜', () => {

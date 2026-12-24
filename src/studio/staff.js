@@ -76,9 +76,17 @@ export function createStaff(score, { width, hands, hints }) {
         return LEFT + m * mw + 18 + spread(from + m, rel - m * score.beatsPerBar) * (mw - 22);
       };
       // 休止：補滿空著的整拍
-      for (let b = from * score.beatsPerBar; b < to * score.beatsPerBar; b++) {
+      // 整小節都空的，照慣例只畫一個全休止符，放中間
+      const bpb = score.beatsPerBar;
+      for (let b = from * bpb; b < to * bpb; b++) {
+        const bar = Math.floor(b / bpb) * bpb;
+        if (!list.some(({ s }) => s.beat >= bar - 1e-6 && s.beat < bar + bpb - 1e-6)) {
+          if (b === bar) root.append(glyph('restW', LEFT + (b / bpb - from + 0.5) * mw - 5, yTop + GAP, 'ink'));
+          continue;
+        }
         if (!list.some(({ s, n }) => s.beat < b + 1 - 1e-6 && s.beat + n.dur > b + 1e-6)) root.append(glyph('restQ', X(b) - 5, yTop + 2 * GAP, 'ink'));
       }
+      let label = null; // 上一個標出來的指號
       for (const { s, n } of list) {
         const x = X(s.beat);
         const step = stepOf(n.midi) - BOTTOM[hand];
@@ -97,11 +105,14 @@ export function createStaff(score, { width, hands, hints }) {
         }
         if (n.dur === 1.5 || n.dur === 3) g.append(svg('circle', { cx: x + 12, cy: y - (step % 2 ? 0 : 3), r: 1.9, class: 'dot' }));
         const above = hand === 'R';
-        if (hints !== 'none') {
+        // 同一根手指連彈、擠到疊在一起時，只標第一個
+        const crowded = label && label.f === n.finger && x - label.x < 21;
+        if (!crowded) label = { f: n.finger, x };
+        if (hints !== 'none' && !crowded) {
           const fy = above ? yTop - 24 : yTop + 4 * GAP + 22;
           g.append(svg('circle', { cx: x, cy: fy, r: 10.5, class: 'fing-dot', 'data-f': n.finger }), svg('text', { x, y: fy + 5, class: 'fing' }, String(n.finger)));
         }
-        if (hints === 'full') g.append(svg('text', { x, y: above ? yTop + 4 * GAP + 34 : yTop + 4 * GAP + 48, class: 'sol' }, noteName(n.midi)));
+        if (hints === 'full' && !crowded) g.append(svg('text', { x, y: above ? yTop + 4 * GAP + 34 : yTop + 4 * GAP + 48, class: 'sol' }, noteName(n.midi)));
         const mark = svg('text', { x, y: above ? yTop - 8 : yTop - 12, class: 'mark' });
         g.append(mark);
         root.append(g);
