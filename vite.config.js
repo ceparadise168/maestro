@@ -26,7 +26,7 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     rollupOptions: {
-      input: { home: 'index.html', teacher: 'teacher/index.html', guide: 'no-piano/index.html', air: 'air/index.html' },
+      input: { home: 'index.html', teacher: 'teacher/index.html', guide: 'no-piano/index.html', design: 'design/index.html', air: 'air/index.html' },
     },
   },
   test: { environment: 'node', include: ['test/**/*.test.js'] },

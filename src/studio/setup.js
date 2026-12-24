@@ -21,7 +21,7 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
   const close = () => { closed = true; bindTap(null); bindHands(null); bar.remove(); };
 
   function ask(error) {
-    mount(root, h('div', { class: 'panel setup-card' },
+    mount(root, h('div', { class: 'panel' },
       h('h2', {}, '把鏡頭對著桌面'),
       placementArt(),
       error && h('p', { class: 'warn', role: 'alert' }, error),
@@ -33,7 +33,7 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
 
   async function open() {
     piano.unlock();
-    mount(root, h('div', { class: 'panel setup-card' }, h('h2', {}, '準備中…'), h('p', {}, '第一次要下載手部辨識模型（約 20 MB），之後就快了。')));
+    mount(root, h('div', { class: 'panel' }, h('h2', {}, '準備中…'), h('p', {}, '第一次要下載手部辨識模型（約 20 MB），之後就快了。')));
     try { await stage.useCamera(); } catch (e) { if (!closed) ask(e.message); return; }
     if (closed) return;
     mount(root, stage.el);

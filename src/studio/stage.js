@@ -2,7 +2,8 @@
  * stage.js — 練習舞台：鏡頭畫面、桌面上的琴鍵、手指編號，以及沒有鏡頭時的觸控琴鍵。
  * 對外只送出一種事件：哪隻手、哪根手指、什麼時候。
  */
-import { h, mount } from './dom.js';
+import { h, mount, creature } from './dom.js';
+import { COLOR, FINGER_COLORS } from '../design/tokens.js';
 import { createCamera } from './camera.js';
 import { createTapDetector, palmSize } from './tapDetector.js';
 import { assignHands, handShape } from './handModel.js';
@@ -10,10 +11,10 @@ import { load, save } from './store.js';
 import { createKeybedAnchor, keyQuads } from './keybed.js';
 import { midiFor, solfegeOf, HAND_NAMES } from './theory.js';
 
-export const HAND_COLORS = { R: '#FFD556', L: '#8CC9F1' };
 const BONES = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const PALM = [0, 1, 5, 9, 13, 17];
 const TIPS = [4, 8, 12, 16, 20];
+const FONT = '"Chiron GoRound TC", "PingFang TC", system-ui, sans-serif';
 
 /** 電腦鍵盤：左右手就定位的自然位置。 */
 export const KEYMAP = { KeyA: ['L', 5], KeyS: ['L', 4], KeyD: ['L', 3], KeyF: ['L', 2], KeyV: ['L', 1], KeyN: ['R', 1], KeyJ: ['R', 2], KeyK: ['R', 3], KeyL: ['R', 4], Semicolon: ['R', 5] };
@@ -22,7 +23,7 @@ export const KEYCAP = { L5: 'A', L4: 'S', L3: 'D', L2: 'F', L1: 'V', R1: 'N', R2
 export function createStage({ onTap, onHands }) {
   const canvas = h('canvas', { class: 'cam', 'aria-label': '鏡頭畫面與桌面上的琴鍵' });
   const camMsg = h('p', { class: 'cam-msg', 'aria-live': 'polite', hidden: true });
-  const keysToggle = h('button', { type: 'button', class: 'keys-toggle', onclick: () => { state.desk = !state.desk; save({ hideDesk: !state.desk }); labelToggle(); draw(); } });
+  const keysToggle = h('button', { type: 'button', class: 'btn small keys-toggle', onclick: () => { state.desk = !state.desk; save({ hideDesk: !state.desk }); labelToggle(); draw(); } });
   const labelToggle = () => { keysToggle.textContent = state.desk ? '隱藏桌上的琴鍵' : '在桌上畫琴鍵'; };
   const camBox = h('div', { class: 'cam-box', hidden: true }, canvas, camMsg, keysToggle);
   const keys = h('div', { class: 'keys' });
@@ -35,6 +36,9 @@ export function createStage({ onTap, onHands }) {
   labelToggle();
   const detector = createTapDetector();
   const anchors = { R: createKeybedAnchor(), L: createKeybedAnchor() };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 用事先拍好的圖片，不跑 3D：鏡頭開著的時候，算力要留給手部辨識
+  const sprites = [null, 1, 2, 3, 4, 5].map((f) => f && [`/clay/${f}.webp`, `/clay/${f}-sing.webp`].map((src) => Object.assign(new Image(), { src })));
   const flash = {}; // `${hand}${finger}` → { t, ok }
   let view = null;
   let viewVotes = 0;
@@ -100,13 +104,15 @@ export function createStage({ onTap, onHands }) {
         const hot = f && now - f.t < 320;
         const want = state.reveal && state.targets.some((t) => t.hand === s && t.finger === k.finger);
         path(ctx, k.poly, X);
-        ctx.fillStyle = hot ? (f.ok === false ? 'rgba(255,139,118,.92)' : 'rgba(143,214,190,.95)') : want ? 'rgba(255,213,86,.92)' : 'rgba(255,255,255,.72)';
+        ctx.fillStyle = hot && f.ok === false ? COLOR.fix : hot || want ? FINGER_COLORS[k.finger] : COLOR.cream;
+        ctx.globalAlpha = hot || want ? 0.95 : 0.78;
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(35,39,43,.55)';
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = COLOR.plum;
         ctx.stroke();
       }
-      for (const k of black) { path(ctx, k.poly, X); ctx.fillStyle = 'rgba(35,39,43,.8)'; ctx.fill(); }
+      for (const k of black) { path(ctx, k.poly, X); ctx.fillStyle = COLOR.plum; ctx.fill(); }
     }
     // 2. 把手從原畫面剪下來，蓋回琴鍵上面，看起來琴鍵才真的在手的下面
     if (state.desk && Object.keys(hands).length) {
@@ -130,23 +136,33 @@ export function createStage({ onTap, onHands }) {
       paint(lctx);
       ctx.drawImage(layer, 0, 0);
     }
-    // 3. 指號與音名
+    // 3. 手指偶：每根指尖套一隻小怪，下面標指號。敲到的那隻張嘴唱
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of shown()) {
       const lm = hands[s];
       if (!lm) continue;
-      const r = Math.max(10, palmSize(lm) * 0.13);
+      const gap = Math.hypot(lm[8].x - lm[20].x, lm[8].y - lm[20].y) / 3;
+      const D = Math.max(palmSize(lm) * 0.3, Math.min(palmSize(lm) * 0.5, gap));
+      const r = Math.max(9, D * 0.27);
       TIPS.forEach((i, k) => {
-        const want = state.reveal && state.targets.some((t) => t.hand === s && t.finger === k + 1);
+        const f = k + 1;
+        const x = X(lm[i].x);
+        const y = lm[i].y;
+        const want = state.reveal && state.targets.some((t) => t.hand === s && t.finger === f);
+        const hit = flash[`${s}${f}`];
+        const hot = hit && now - hit.t < 320;
+        const img = sprites[f][hot && hit.ok !== false ? 1 : 0];
+        const size = D * (want ? 2.7 : 2.1);
+        const hop = want && !hot && !calm ? (Math.floor(now / 300) % 2) * D * 0.16 : 0;
+        if (img.complete && img.naturalWidth) ctx.drawImage(img, x - size / 2, y - size * 0.95 - hop, size, size);
         ctx.beginPath();
-        ctx.arc(X(lm[i].x), lm[i].y, want ? r * 1.35 : r, 0, 7);
-        const hit = flash[`${s}${k + 1}`];
-        ctx.fillStyle = hit && now - hit.t < 320 ? (hit.ok === false ? '#FF8B76' : '#8FD6BE') : want ? '#23272B' : HAND_COLORS[s];
+        ctx.arc(x, y + r * 0.8, want ? r * 1.25 : r, 0, 7);
+        ctx.fillStyle = hot && hit.ok === false ? COLOR.fix : want ? COLOR.plum : FINGER_COLORS[f];
         ctx.fill();
-        ctx.fillStyle = want ? '#FFD556' : '#23272B';
-        ctx.font = `700 ${want ? r * 1.7 : r * 1.3}px system-ui, sans-serif`;
-        ctx.fillText(String(k + 1), X(lm[i].x), lm[i].y + 1);
+        ctx.fillStyle = want || (hot && hit.ok === false) ? COLOR.cream : COLOR.plum;
+        ctx.font = `900 ${r * (want ? 1.75 : 1.4)}px ${FONT}`;
+        ctx.fillText(hot && hit.ok === false ? '✕' : String(f), x, y + r * 0.86);
       });
     }
   }
@@ -158,9 +174,10 @@ export function createStage({ onTap, onHands }) {
     mount(keys, shown().map((hand) => h('div', { class: `kb kb-${hand}`, role: 'group', 'aria-label': `${HAND_NAMES[hand]}琴鍵` },
       (hand === 'R' ? [1, 2, 3, 4, 5] : [5, 4, 3, 2, 1]).map((f) => {
         const midi = midiFor(hand, f, state.position);
-        const b = h('button', { type: 'button', class: 'key', 'aria-label': `${HAND_NAMES[hand]} ${f} 指 ${solfegeOf(midi)}`, onpointerdown: (e) => { e.preventDefault(); emit(hand, f, e.timeStamp || performance.now(), 'touch'); }, onclick: (e) => { if (e.detail === 0) emit(hand, f, performance.now(), 'touch'); } },
+        const b = h('button', { type: 'button', class: 'key', 'data-f': f, 'aria-label': `${HAND_NAMES[hand]} ${f} 指 ${solfegeOf(midi)}`, onpointerdown: (e) => { e.preventDefault(); emit(hand, f, e.timeStamp || performance.now(), 'touch'); }, onclick: (e) => { if (e.detail === 0) emit(hand, f, performance.now(), 'touch'); } },
+          creature(f, { flip: hand === 'L' }), creature(f, { sing: true, flip: hand === 'L' }),
+          h('span', { class: 'chip' }, String(f)),
           h('span', { class: 'key-name' }, state.hints === 'full' ? solfegeOf(midi) : ''),
-          h('span', { class: 'key-finger' }, String(f)),
           h('kbd', {}, KEYCAP[`${hand}${f}`]));
         keyEls.set(`${hand}${f}`, b);
         return b;

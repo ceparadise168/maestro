@@ -1,4 +1,4 @@
-import '../studio/studio.css';
+import '../design/index.css';
 import { h, mount, out } from '../studio/dom.js';
 import { assignable, encodeHomework, lineShare, appUrl } from '../studio/share.js';
 import { buildScore, NotationError, parseNotation } from '../studio/theory.js';

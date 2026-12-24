@@ -1,1 +1,1 @@
-import '../studio/studio.css';
+import '../design/index.css';

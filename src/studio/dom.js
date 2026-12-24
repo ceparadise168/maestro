@@ -25,3 +25,5 @@ function append(el, kids) {
 }
 export const mount = (root, ...kids) => { root.replaceChildren(); append(root, kids); };
 export const out = (href, ...kids) => h('a', { href, target: '_blank', rel: 'noopener' }, kids);
+/** 黏土小怪圖片。旁邊一定有文字或指號，所以 alt 留空。 */
+export const creature = (finger, { sing = false, flip = false } = {}) => h('img', { class: `mon${sing ? ' sing' : ''}${flip ? ' flip' : ''}`, src: `/clay/${finger}${sing ? '-sing' : ''}.webp`, alt: '', width: 384, height: 384, draggable: 'false' });

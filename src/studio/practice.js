@@ -2,7 +2,7 @@
  * practice.js — 一課的練習畫面。三個步驟就是老師上課的順序：
  *   聽一次 → 等你彈（不計時，彈對才往下）→ 跟拍子（彈完給一個最該修的地方）。
  */
-import { h, mount, out } from './dom.js';
+import { h, mount, out, creature } from './dom.js';
 import { buildScore, sliceScore, midiFor, FINGER_NAMES, HAND_NAMES, solfegeOf } from './theory.js';
 import { resolvePiece, LESSONS } from './content.js';
 import { createWaitSession, judgeTempo, diagnose, isPass } from './judge.js';
@@ -27,7 +27,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
   const reading = lesson.hints === 'none';
   const canSplit = lesson.hands === 'both';
   const goalBpm = homework ? homework.bpm : piece.bpm;
-  const st = { mode: 'wait', hands: lesson.hands, range: null, bpm: clampBpm(goalBpm * 0.8), drill: null, running: false };
+  const st = { mode: load().passed[lesson.id] || reading ? 'wait' : 'listen', hands: lesson.hands, range: null, bpm: clampBpm(goalBpm * 0.8), drill: null, running: false };
   if (start.first) st.range = [0, 3];
   const began = Date.now();
   const hw = homework ? { tries: 0, best: null } : null;
@@ -309,11 +309,11 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const n = i >= 0 && LESSONS[i + 1];
     return n ? h('a', { class: 'cta', href: `#/l/${n.id}` }, `下一課：${n.title}`) : null;
   }
-  function showResult({ title, how, facts, main, side, extra }) {
+  function showResult({ title, how, facts, main, side, extra, happy = 3 }) {
     if (gone) return;
     st.running = false;
     say('');
-    mount(result, h('h2', { tabindex: -1 }, title), how && h('p', { class: 'how' }, how),
+    mount(result, h('div', { class: 'result-top' }, h('div', {}, h('h2', { tabindex: -1 }, title), how && h('p', { class: 'how' }, how)), creature(happy, { sing: true })),
       facts && h('dl', { class: 'facts' }, facts.map(([v, k]) => h('div', {}, h('dd', {}, v), h('dt', {}, k)))),
       h('div', { class: 'row' }, main, side), extra);
     result.hidden = false;
@@ -328,7 +328,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     stageBox.hidden = false;
     staff.clear();
     follow(srcIndex(score.steps[0]));
-    say(reading ? '每次題目都不一樣。準備好就按「開始」。' : '選一個步驟開始。第一次建議照順序來。');
+    say(reading ? '每次題目都不一樣。準備好就按「開始」。' : { listen: '先聽一次，知道它應該是什麼聲音。', wait: '換你彈。不計時，彈對才往下走。', tempo: '跟著節拍器彈，錯了也不要停。' }[st.mode]);
     renderControls();
   }
   function renderControls() {
@@ -370,7 +370,9 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     };
     if (auto && !missing.length) {
       // 之前校正過：直接開，不再走一次流程
-      mount(stageBox, h('p', { class: 'status' }, '正在打開鏡頭…'));
+      // 舞台留在頁面裡：video 播放中被移出文件，瀏覽器會中斷播放
+      mount(stageBox, stage.el);
+      say('正在打開鏡頭…');
       stage.useCamera().then(() => { if (!gone) finishSetup(); }).catch((e) => { if (gone) return; stage.useKeys(); mount(stageBox, stage.el); labelInput(); say(e.message); });
       return;
     }
@@ -403,10 +405,10 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     dlg.showModal();
   }
 
-  const about = lesson.why && h('details', { class: 'about', open: !load().passed[lesson.id] && !start.first },
-    h('summary', {}, '為什麼練這個'), h('p', {}, lesson.why), h('ul', {}, lesson.tips.map((t) => h('li', {}, t))));
+  const about = lesson.why && h('details', { class: 'about', open: !load().passed[lesson.id] && !start.first && innerHeight > 1000 },
+    h('summary', {}, '為什麼練這個'), h('p', {}, lesson.why), h('ul', { class: 'plain' }, lesson.tips.map((t) => h('li', {}, t))));
   mount(root, h('div', { class: 'practice' },
-    h('header', { class: 'p-head' }, h('a', { class: 'back', href: '#/' }, '← 回首頁'), h('div', {}, h('h1', {}, lesson.title), piece.by && h('p', { class: 'note' }, piece.by)), inputBtn),
+    h('header', { class: 'p-head' }, h('a', { class: 'back', href: '#/' }, '← 首頁'), h('div', {}, h('h1', {}, lesson.title), piece.by && h('p', { class: 'note' }, piece.by)), inputBtn),
     homework && h('div', { class: 'hw-note' }, h('b', {}, `${homework.who ? `${homework.who}，` : ''}老師交代：`), h('span', {}, homework.note || '照著譜練熟。'), h('span', { class: 'note' }, `目標：速度 ${homework.bpm}，跟拍子彈 ${homework.times} 次`)),
     about, staffBox, status, stageBox, result, controls));
   mount(stageBox, stage.el);

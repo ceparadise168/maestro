@@ -35,11 +35,26 @@ export function createStaff(score, { width, hands, hints }) {
   const RIGHT = 8;
   const top = hints === 'none' ? 34 : 44;
   const pitch = 96;
-  const rowH = top + (staves.length - 1) * pitch + 4 * GAP + (hints === 'full' ? 56 : 46);
+  const rowH = top + (staves.length - 1) * pitch + 4 * GAP + (hints === 'full' ? 60 : 46);
   const mw = (width - LEFT - RIGHT) / perRow;
   const root = svg('svg', { viewBox: `0 0 ${width} ${rowH * rows}`, width, height: rowH * rows, class: 'staff', role: 'img', 'aria-label': `五線譜，共 ${score.measures} 小節` });
   const cursor = svg('rect', { class: 'staff-cursor', width: 30, height: rowH - 14, rx: 10, visibility: 'hidden' });
   root.append(cursor);
+  // 小節內的間距：短音給得比實際時值寬一點（和印刷譜一樣），半拍的音才不會擠在一起
+  const bars = Array.from({ length: score.measures }, (_, m) => {
+    const b0 = m * score.beatsPerBar;
+    const on = [...new Set([0, ...score.steps.map((s) => s.beat - b0).filter((b) => b > 0 && b < score.beatsPerBar), score.beatsPerBar])].sort((a, b) => a - b);
+    let sum = 0;
+    const pts = on.map((b, i) => [b, (sum += i ? (b - on[i - 1]) ** 0.55 : 0)]);
+    return pts.map(([b, w]) => [b, w / sum]);
+  });
+  const spread = (m, b) => {
+    const pts = bars[m];
+    const i = Math.max(1, pts.findIndex(([x]) => x >= b - 1e-6));
+    const [b0, w0] = pts[i - 1];
+    const [b1, w1] = pts[i];
+    return w0 + ((b - b0) / (b1 - b0)) * (w1 - w0);
+  };
   const at = new Map();
   const pos = new Map();
 
@@ -57,7 +72,7 @@ export function createStaff(score, { width, hands, hints }) {
       const X = (beat) => {
         const rel = beat - from * score.beatsPerBar;
         const m = Math.floor(rel / score.beatsPerBar + 1e-6);
-        return LEFT + m * mw + 18 + ((rel - m * score.beatsPerBar) / score.beatsPerBar) * (mw - 22);
+        return LEFT + m * mw + 18 + spread(from + m, rel - m * score.beatsPerBar) * (mw - 22);
       };
       // 休止：補滿空著的整拍
       for (let b = from * score.beatsPerBar; b < to * score.beatsPerBar; b++) {
@@ -81,8 +96,11 @@ export function createStaff(score, { width, hands, hints }) {
         }
         if (n.dur === 1.5 || n.dur === 3) g.append(svg('circle', { cx: x + 12, cy: y - (step % 2 ? 0 : 3), r: 1.9, class: 'dot' }));
         const above = hand === 'R';
-        if (hints !== 'none') g.append(svg('text', { x, y: above ? yTop - 22 : yTop + 4 * GAP + 26, class: 'fing' }, String(n.finger)));
-        if (hints === 'full') g.append(svg('text', { x, y: above ? yTop + 4 * GAP + 34 : yTop + 4 * GAP + 44, class: 'sol' }, solfegeOf(n.midi)));
+        if (hints !== 'none') {
+          const fy = above ? yTop - 24 : yTop + 4 * GAP + 22;
+          g.append(svg('circle', { cx: x, cy: fy, r: 10.5, class: 'fing-dot', 'data-f': n.finger }), svg('text', { x, y: fy + 5, class: 'fing' }, String(n.finger)));
+        }
+        if (hints === 'full') g.append(svg('text', { x, y: above ? yTop + 4 * GAP + 34 : yTop + 4 * GAP + 48, class: 'sol' }, solfegeOf(n.midi)));
         const mark = svg('text', { x, y: above ? yTop - 8 : yTop - 12, class: 'mark' });
         g.append(mark);
         root.append(g);

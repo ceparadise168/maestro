@@ -1,4 +1,4 @@
-import '../studio/studio.css';
+import '../design/index.css';
 import { createPiano } from '../studio/piano.js';
 import { createTryout, renderToday, renderLessons } from '../studio/home.js';
 import { openPractice } from '../studio/practice.js';
@@ -35,6 +35,7 @@ function route() {
     else scrollTo(0, homeScroll);
     return;
   }
+  tryout.stop();
   scrollTo(0, 0);
   if (hash.startsWith('/start')) {
     const l = findLesson('l4');
@@ -62,6 +63,14 @@ function route() {
   }
 }
 
-createTryout(document.getElementById('tryout'), piano);
-window.addEventListener('hashchange', route);
+let clay = null;
+const tryout = createTryout(document.getElementById('tryout'), piano, () => clay);
+// 3D 等畫面先出來再載；省流量模式、沒有 WebGL 就停在同角度的圖片
+const box = document.getElementById('stage3d');
+function loadClay() {
+  if (clay || landing.hidden || navigator.connection?.saveData) return;
+  import('../studio/heroStage.js').then(({ createHeroStage }) => { clay = createHeroStage(box); tryout.paint(); }).catch(() => {});
+}
+window.addEventListener('hashchange', () => { route(); loadClay(); });
 route();
+(window.requestIdleCallback || setTimeout)(loadClay);

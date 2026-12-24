@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&display=swap" rel="stylesheet"><canvas id="c"></canvas>
+<script type="module">
+// 把小怪與舞台「拍」成圖片，練習畫面用圖片就好，不必同時跑 3D 與手部辨識。用法見 tools/bake.mjs。
+import { THREE, createCreature, createDiorama, createRenderer, addLights, CAMERA } from '/src/studio/clay.js';
+await document.fonts.load('900 100px "Chiron GoRound TC"', '12345').catch(()=>{});
+const c = document.getElementById('c');
+const r = createRenderer(c, { preserveDrawingBuffer: true });
+window.creature = (i, pose, size = 384) => {
+  const s = new THREE.Scene(); addLights(s, { shadow: 1024 });
+  const m = createCreature(i); m.pose(pose); s.add(m.root);
+  const H = 2.5; const cam = new THREE.OrthographicCamera(-H/2, H/2, H - 0.12, -0.12, 0.1, 30);
+  cam.position.set(0, 0.55, 9); cam.lookAt(0, 0.05, 0); 
+  r.setPixelRatio(1); r.setSize(size, size); r.render(s, cam); return c.toDataURL('image/png');
+};
+window.diorama = (w, h, poses = {}, cam3 = CAMERA.pos, look = CAMERA.look, fov = CAMERA.fov) => {
+  const d = createDiorama(); d.creatures.forEach((k, i) => k.pose(poses[i + 1] || {}));
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 50); cam.position.set(...cam3); cam.lookAt(...look);
+  r.setPixelRatio(1); r.setSize(w, h); r.render(d.scene, cam); return c.toDataURL('image/png');
+};
+window.head = (i, size) => {
+  const s = new THREE.Scene(); addLights(s, { shadow: 1024 }); const m = createCreature(i); m.pose({ sing: 1 }); s.add(m.root);
+  const cam = new THREE.OrthographicCamera(-0.66, 0.66, 1.16, -0.16, 0.1, 30); cam.position.set(0, 0.55, 9); cam.lookAt(0, 0.05, 0);
+  r.setPixelRatio(1); r.setSize(size, size); r.render(s, cam); return c.toDataURL('image/png');
+};
+window.ready = true;
+</script>

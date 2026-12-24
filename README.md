@@ -19,6 +19,10 @@
 
 沒有後端。作業與回報編在網址 `#` 後面，練習紀錄存在 localStorage，影像不離開裝置。
 
+## 設計
+
+顏色、元件與動態的規則在 [DESIGN.md](DESIGN.md)，實際長相在 `/design/`。五隻黏土小怪對應指號 1 到 5。改過 `src/studio/clay.js` 後，跑 `node tools/bake.mjs` 重拍 `public/clay/` 的圖片。
+
 ## 程式（`src/studio/`）
 
 ```
