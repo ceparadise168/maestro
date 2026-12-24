@@ -5,10 +5,8 @@ import { openPractice } from '../studio/practice.js';
 import { renderReport } from '../studio/report.js';
 import { findLesson } from '../studio/content.js';
 import { decodeHomework, decodeReport } from '../studio/share.js';
-import { startStats } from '../studio/stats.js';
 import { h, mount } from '../studio/dom.js';
 
-startStats();
 const piano = createPiano();
 const landing = document.getElementById('landing');
 const app = document.getElementById('app');

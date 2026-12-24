@@ -10,7 +10,6 @@ import { createStaff } from './staff.js';
 import { createStage } from './stage.js';
 import { runSetup } from './setup.js';
 import { load, save, record, dayKey } from './store.js';
-import { track } from './stats.js';
 import { encodeReport, lineShare, appUrl } from './share.js';
 import { musicboxCard, pickCard } from './cta.js';
 
@@ -106,10 +105,8 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     cancel = () => { cancelAnimationFrame(raf); piano.stopAll(); };
   }
 
-  let counted = false;
   function begin(mode) {
     stop();
-    if (mode !== 'listen' && !counted) { counted = true; track('practice_start', lesson.id); }
     piano.unlock();
     st.mode = mode;
     st.running = true;
@@ -223,7 +220,6 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     staff.setCurrent(-1);
     const whole = !st.range && st.hands === lesson.hands;
     const pass = isPass(r);
-    if (whole) track('practice_complete', lesson.id);
     const d = diagnose(r, score);
     if (st.drill) return drillDone(pass, d, r, seconds);
     const weakBar = d.drill ? d.drill.from : undefined;
