@@ -1,20 +1,33 @@
 import { defineConfig } from 'vite';
+import { cpSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-// Maestro 純前端原型。Vite 預設 root = 專案根、index.html 為入口。
-// MediaPipe Hands 與 Tone.js 走 npm 依賴,Vite 自動打包。
+/** MediaPipe 的 wasm 自己托管,不靠 CDN(公司 / 學校網路常擋 CDN)。 */
+function mediapipeWasm() {
+  return {
+    name: 'mediapipe-wasm',
+    configResolved() {
+      const from = resolve('node_modules/@mediapipe/tasks-vision/wasm');
+      mkdirSync('public/mediapipe', { recursive: true });
+      for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) cpSync(resolve(from, f), resolve('public/mediapipe', f));
+    },
+  };
+}
+
+const testing = !!process.env.VITEST;
+
+// 多頁靜態網站:每一頁都是真正的 HTML,搜尋引擎不必執行 JS 就讀得到內容。
 export default defineConfig({
-  server: {
-    port: 5173,
-    open: false,
-  },
+  appType: 'mpa',
+  plugins: testing ? [] : [mediapipeWasm()],
+  server: { port: 5173, open: false },
   build: {
     target: 'es2020',
     outDir: 'dist',
     sourcemap: true,
+    rollupOptions: {
+      input: { home: 'index.html', teacher: 'teacher/index.html', guide: 'no-piano/index.html', air: 'air/index.html' },
+    },
   },
-  test: {
-    // vitest:純邏輯模組(geometry / coordinateMapper / musicEngine)為 node 環境即可
-    environment: 'node',
-    include: ['test/**/*.test.js'],
-  },
+  test: { environment: 'node', include: ['test/**/*.test.js'] },
 });

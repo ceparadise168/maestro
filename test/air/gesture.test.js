@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { isFist, bothHandsFist } from '../src/gesture.js';
+import { isFist, bothHandsFist } from '../../src/air/gesture.js';
 
 /**
  * 合成一隻「朝上」的手 21 點。各指可設 'ext'(伸直)或 'fold'(收起)。

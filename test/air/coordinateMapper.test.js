@@ -17,9 +17,9 @@
  *  - One-Euro 平滑會有收斂延遲:測「穩態」時連餵多幀讓濾波器收斂後再斷言。
  */
 import { describe, it, expect } from 'vitest';
-import { createMapper } from '../src/coordinateMapper.js';
-import { DISKS, DESIGN_VIEW, SLOTS, HYSTERESIS_DEG, melodyGeom } from '../src/config.js';
-import { polar, keyRect } from '../src/geometry.js';
+import { createMapper } from '../../src/air/coordinateMapper.js';
+import { DISKS, DESIGN_VIEW, SLOTS, HYSTERESIS_DEG, melodyGeom } from '../../src/air/config.js';
+import { polar, keyRect } from '../../src/air/geometry.js';
 
 const W = DESIGN_VIEW.width;
 const H = DESIGN_VIEW.height;

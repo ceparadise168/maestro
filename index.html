@@ -1,62 +1,106 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Maestro — 鏡頭手勢音樂遊戲</title>
-  <link rel="stylesheet" href="/src/styles.css" />
+  <title>沒有鋼琴，也能在桌上練琴|Maestro 鋼琴練習助手</title>
+  <meta name="description" content="打開鏡頭，把手放在桌上就能練鋼琴。看得出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。免費、免註冊，影像不上傳。" />
+  <link rel="canonical" href="https://maestro.musicboxpiano.com/" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Maestro|音樂盒鋼琴教育中心" />
+  <meta property="og:title" content="沒有鋼琴，也能在桌上練琴|Maestro 鋼琴練習助手" />
+  <meta property="og:description" content="打開鏡頭，把手放在桌上就能練鋼琴。看得出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。免費、免註冊，影像不上傳。" />
+  <meta property="og:url" content="https://maestro.musicboxpiano.com/" />
+  <meta property="og:image" content="https://maestro.musicboxpiano.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700&amp;display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Maestro","url":"https://maestro.musicboxpiano.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"zh-Hant-TW","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"description":"用鏡頭在桌面上練鋼琴指法、節奏與看譜的免費練習助手。","publisher":{"@type":"Organization","name":"音樂盒鋼琴教育中心","url":"https://musicboxpiano.com/"}}
+  </script>
 </head>
-<body>
-  <!--
-    舞台層疊(由底到頂):
-      1. <video>    相機原始畫面(JS 套水平鏡像 transform)
-      2. <canvas>   renderer 在此疊畫雙盤 / 游標 / 高亮 / 氣泡
-      3. .ui-*      ui.js 掛載的玻璃控制列 / 提示列 / 開始與錯誤覆蓋層
-  -->
-  <div class="app" id="app">
-    <div class="stage">
-      <!-- playsinline + muted:行動裝置與自動播放需求;mirror 由 styles.css/JS 控制 -->
-      <video id="cam-video" class="cam-video" playsinline muted autoplay></video>
-      <!-- 繪製解析度由 renderer 依 devicePixelRatio 設定,CSS 拉滿舞台 -->
-      <canvas id="scene" class="scene"></canvas>
-      <div class="vignette" aria-hidden="true"></div>
-    </div>
-
-    <!-- 頂部玻璃控制列:ui.js 注入內容(LIVE / 名稱 / scale / key / groove / 音色) -->
-    <header id="ui-topbar" class="ui-topbar"></header>
-
-    <!-- 底部提示列:ui.js 注入內容 -->
-    <footer id="ui-hint" class="ui-hint"></footer>
-
-    <!-- 覆蓋層:開始按鈕 / 載入態 / 錯誤卡片,ui.js 控制顯示 -->
-    <div id="ui-overlay" class="ui-overlay"></div>
-
-    <!--
-      直向引導:本 app 是「雙手左右張開」的舞台(左手和弦盤、右手旋律琴鍵),
-      座標系統建在 1280×720 橫向設計空間;直向時視覺與手勢映射都會崩。
-      故直向時蓋此層引導轉向 —— 純 CSS @media(orientation:portrait) 驅動,
-      不依賴 JS(JS 未載入 / 失敗時,直向使用者也立刻看到引導、不撞壞畫面)。
-    -->
-    <div class="rotate-gate" role="dialog" aria-label="請把裝置轉成橫向">
-      <div class="rotate-card">
-        <div class="rotate-icon" aria-hidden="true">📱</div>
-        <h2 class="rotate-title">請把手機轉成<span>橫向</span></h2>
-        <p class="rotate-lead">
-          Maestro 是雙手演奏 —— 左手和弦、右手旋律,<br />
-          橫向才放得下整個舞台 🎹
-        </p>
+<body data-view="home">
+<div id="landing">
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo-mark.svg" alt="" width="36" height="36" /><span><b>Maestro</b><small>音樂盒鋼琴教育中心</small></span></a>
+    <nav aria-label="主選單"><a href="#lessons">課程</a><a href="/teacher/">給老師</a><a href="/no-piano/">沒有琴怎麼練</a></nav>
+  </header>
+  <main>
+    <section class="hero" id="tryout">
+      <div class="hero-text">
+        <h1>沒有鋼琴，<br />也能在桌上練琴</h1>
+        <p class="lead">打開鏡頭，把手放在桌上。Maestro 看得出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。</p>
+        <p class="row"><a class="cta" href="#/start">打開鏡頭，在桌上彈</a><a class="link" href="#/l/l1">先用觸控或鍵盤</a></p>
+        <p class="note">免費、免註冊。影像只在你的裝置上處理，不會上傳。</p>
       </div>
-    </div>
-  </div>
+      <div class="hero-hand">
+        <p class="try-line" data-try-line aria-live="polite">先試試：點發亮的那根手指</p>
+        <div class="try-track" aria-hidden="true"><i data-try-bar></i></div>
+        <svg class="hand" viewBox="-44 30 380 370" role="group" aria-label="右手，點手指會發出聲音">
+        <g class="finger" data-finger="1" role="button" tabindex="0" aria-label="1 指"><g transform="rotate(-42 52 314)"><rect class="skin" x="30.0" y="196" width="44" height="148" rx="22.0" /><circle class="tip" cx="52" cy="220.0" r="18.0" /><text x="52" y="221.0" transform="rotate(42 52 220.0)">1</text></g></g>
+        <g class="finger" data-finger="2" role="button" tabindex="0" aria-label="2 指"><g transform="rotate(-9 112 242)"><rect class="skin" x="91.0" y="72" width="42" height="200" rx="21.0" /><circle class="tip" cx="112" cy="95.0" r="17.0" /><text x="112" y="96.0" transform="rotate(9 112 95.0)">2</text></g></g>
+        <g class="finger" data-finger="3" role="button" tabindex="0" aria-label="3 指"><g transform="rotate(0 166 240)"><rect class="skin" x="145.0" y="44" width="42" height="226" rx="21.0" /><circle class="tip" cx="166" cy="67.0" r="17.0" /><text x="166" y="68.0" transform="rotate(0 166 67.0)">3</text></g></g>
+        <g class="finger" data-finger="4" role="button" tabindex="0" aria-label="4 指"><g transform="rotate(8 220 238)"><rect class="skin" x="200.0" y="66" width="40" height="202" rx="20.0" /><circle class="tip" cx="220" cy="88.0" r="16.0" /><text x="220" y="89.0" transform="rotate(-8 220 88.0)">4</text></g></g>
+        <g class="finger" data-finger="5" role="button" tabindex="0" aria-label="5 指"><g transform="rotate(17 268 252)"><rect class="skin" x="250.0" y="116" width="36" height="166" rx="18.0" /><circle class="tip" cx="268" cy="136.0" r="14.0" /><text x="268" y="137.0" transform="rotate(-17 268 136.0)">5</text></g></g>
+        <path class="skin palm" d="M92 262 C92 232 112 222 166 220 C226 218 262 232 268 262 L262 330 C256 372 246 400 236 420 L114 420 C108 392 84 372 64 340 C48 312 74 296 92 306 Z" />
+      </svg>
+      </div>
+    </section>
 
-  <!--
-    MediaPipe Hands 為 UMD 函式庫(把建構子掛上全域 window.Hands),不是正規 ESM,
-    無法用 Vite 的 `import { Hands }`(打包後會是 undefined)。依官方用法從 CDN 以
-    <script> 載入;版本 pin 與 src/handTracking.js 的 ASSET_BASE 一致。
-  -->
-  <script defer crossorigin="anonymous"
-    integrity="sha384-oHwoZ9HyKv5ark5VOH+XWdbNfmhYtptAOBuV8plz6mAfXvTA6d8fULuYllWouEK2"
-    src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
-  <script type="module" src="/src/main.js"></script>
+    <section id="today" class="today" hidden></section>
+
+    <section class="how">
+      <h2>一根手指，就是一個琴鍵</h2>
+      <p>鋼琴課的第一個月，手會固定放在五個音上：大拇指 Do、食指 Re、中指 Mi、無名指 Fa、小指 Sol。手不用移動，所以有沒有琴鍵，練的是同一件事。</p>
+      <ol class="three">
+        <li><b>聽一次</b><span>先知道它應該是什麼聲音。</span></li>
+        <li><b>等你彈</b><span>不計時。彈對才往下走，彈錯會告訴你剛剛用了哪根手指。</span></li>
+        <li><b>跟拍子</b><span>彈完只講一件事：哪一小節卡住、是手指還是拍子，然後帶你只練那一小節。</span></li>
+      </ol>
+    </section>
+
+    <section id="lessons">
+      <h2>十二課，從第一根手指到兩手一起</h2>
+      <p>照順序練，或直接挑想彈的。每一課都寫了為什麼要練。</p>
+      <div id="lesson-list"></div>
+    </section>
+
+    <section class="honest">
+      <h2>桌面練得到什麼，練不到什麼</h2>
+      <div class="two">
+        <div><h3>練得到</h3><ul><li>指號，每根手指單獨動</li><li>穩定的拍子，長音數滿</li><li>看五線譜找到手指</li><li>兩手做不同的事</li></ul></div>
+        <div><h3>練不到</h3><ul><li>大聲小聲、觸鍵的感覺</li><li>踏板</li><li>大範圍移動、黑鍵</li><li>坐姿和放鬆，要有人看</li></ul></div>
+      </div>
+      <p>等你有了電子琴，用 USB 接上電腦，同樣的課程可以接著練。</p>
+    </section>
+
+    <section class="teachers">
+      <h2>老師可以用它出作業</h2>
+      <p>選一首曲子，或用簡譜打一段學生喜歡的旋律，寫上這週要注意的地方，用 LINE 傳出去。學生練完，你會知道他練了幾次、哪幾小節還不穩。</p>
+      <p><a class="btn" href="/teacher/">出一份作業</a></p>
+    </section>
+
+    <section class="visit">
+      <h2>桌子教不會的，交給真的琴和老師</h2>
+      <p>手指、節奏、看譜，在桌上都練得到。力度、觸鍵和踏板，只有真的琴鍵才學得到。</p>
+      <p>Maestro 是彰化市音樂盒鋼琴教育中心做的。可以先免費參觀，也能租電子琴或鋼琴回家練，不急著買。</p>
+      <p class="row"><a class="cta" href="https://musicboxpiano.com/?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=home_visit">看看音樂盒</a><a class="link" href="https://musicboxpiano.com/adult/?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=home_visit">大人想學琴</a><a class="link" href="https://musicboxpiano.com/articles/buy-piano-first/?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=home_visit">要先買琴嗎？</a></p>
+    </section>
+  </main>
+  <footer class="foot">
+    <p><b>音樂盒鋼琴教育中心</b><br />彰化市西勢街 178 號（忠孝國小旁）・0911-025-519</p>
+    <p class="row"><a class="link" href="https://musicboxpiano.com/?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=footer">官方網站</a><a class="link" href="https://musicboxpiano.com/articles/?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=footer">教學專欄</a><a class="link" href="https://line.me/R/ti/p/%40065uqtlu">LINE</a><a class="link" href="/air/">隔空和弦（舊版玩具）</a></p>
+    <p class="note">鏡頭影像只在你的裝置上處理，不上傳、不錄影。練習紀錄只存在這個瀏覽器裡。鋼琴取樣：Salamander Grand Piano(Alexander Holm,CC BY 3.0)。</p>
+  </footer>
+</div>
+<main id="app" hidden></main>
+<noscript><p class="narrow">Maestro 需要開啟 JavaScript 才能練習。</p></noscript>
+<script type="module" src="/src/pages/home.js"></script>
 </body>
 </html>

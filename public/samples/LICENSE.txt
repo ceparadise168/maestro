@@ -1,0 +1,4 @@
+Piano samples: Salamander Grand Piano V3 by Alexander Holm
+https://archive.org/details/SalamanderGrandPianoV3
+License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+Changes: velocity layer 10 only, trimmed to 3.6 s, faded out, mixed to mono, re-encoded.
