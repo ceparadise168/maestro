@@ -3,6 +3,7 @@ import { LOCALES, setLocale } from '../../src/i18n/index.js';
 import zh from '../../src/i18n/zh.js';
 import { LESSONS, extraSongs, findLesson, resolvePiece } from '../../src/studio/content.js';
 import { parseNotation, noteName, buildScore } from '../../src/studio/theory.js';
+import { encodeHomework, decodeHomework } from '../../src/studio/share.js';
 import { preferred } from '../../src/pages/lang.js';
 
 const UI = Object.fromEntries(await Promise.all(LOCALES.map(async (l) => [l.id, (await import(`../../src/i18n/${l.id}.js`)).default])));
@@ -65,6 +66,18 @@ describe('各地的音名', () => {
     expect(() => read('G A B C D', 'G')).toThrow();
     expect(noteName(71)).toBe('H');
     setLocale(UI.en); expect(noteName(71)).toBe('B');
+  });
+});
+
+describe('作業連結和語言無關', () => {
+  const link = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  it('英文老師寫的 B，用德文介面也打得開', () => {
+    setLocale(UI.en);
+    const token = encodeHomework({ title: 'x', R: 'G A B. C/ | D--- ', position: 'G', hands: 'R', bpm: 66, times: 1 });
+    for (const { id } of LOCALES) { setLocale(UI[id]); expect(decodeHomework(token).R, id).toBe('1 2 3. 4/ | 5---'); }
+  });
+  it('改版前發出去的連結照舊：G 位置的 C D E 是第 1、2、3 個音', () => {
+    for (const { id } of LOCALES) { setLocale(UI[id]); expect(decodeHomework(link({ v: 1, t: 'x', r: 'C D E | Do- 5', p: 'G', h: 'R', b: 66, x: 1 })).R, id).toBe('1 2 3 | 1- 5'); }
   });
 });
 

@@ -53,6 +53,15 @@ const TOKEN_DOT = new RegExp(`^([0-5]|${NAME_RE})(\\.?)$`, 'i');
 
 export class NotationError extends Error {}
 
+/** 統一全形字、長音符號、附點；日韓習慣連著寫（ドレミ、도레미），所以在每個音前補空格。 */
+const tidy = (text) => String(text || '').normalize('NFKC').replace(/[—–ー-]/g, '-').replace(/・/g, '.').replace(/ファ|[ドレミソラシ도레미파솔라시]/g, ' $&');
+
+/** 把音名換成數字，存檔和分享時用：數字在每種語言、每個位置的意思都一樣。 */
+export const toDegrees = (text, position = 'C') => {
+  parseNotation(text, position); // 讀不懂就在這裡丟出錯誤
+  return tidy(text).replace(new RegExp(NAME_RE, 'gi'), (name) => degreeOf(name, position)).replace(/ +/g, ' ').trim();
+};
+
 /**
  * 解析簡譜字串。
  *   1–5 音級（也接受音名，見 NAMES）、0 休止；`-` 延長一拍；`/` 半拍；`.` 附點；`|` 小節線（可省略）。
@@ -60,8 +69,7 @@ export class NotationError extends Error {}
  * @returns {Array<{degree:number, beat:number, dur:number}>} 不含休止的音符
  */
 export function parseNotation(text, position = 'C') {
-  const src = String(text || '').normalize('NFKC').replace(/\|/g, ' ').replace(/[—–ー-]/g, '-').replace(/・/g, '.')
-    .replace(/ファ|[ドレミソラシ도레미파솔라시]/g, ' $&').trim(); // 日韓習慣連著寫：ドレミ、도레미
+  const src = tidy(text).replace(/\|/g, ' ').trim();
   if (!src) return [];
   const notes = [];
   let beat = 0;

@@ -5,7 +5,7 @@
 import { L, base } from '../i18n/index.js';
 import { h } from './dom.js';
 import { LESSONS, extraSongs, findLesson, resolvePiece } from './content.js';
-import { buildScore } from './theory.js';
+import { buildScore, toDegrees } from './theory.js';
 
 const enc = (o) => {
   const bytes = new TextEncoder().encode(JSON.stringify(o));
@@ -19,17 +19,20 @@ const text = (v, n) => String(v ?? '').slice(0, n);
 const int = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
 const HANDS = ['R', 'L', 'both'];
 
-export const encodeHomework = (w) => enc({ v: 1, i: w.lessonId || undefined, t: w.title, r: w.R || undefined, l: w.L || undefined, p: w.position === 'G' ? 'G' : undefined, h: w.hands, b: w.bpm, n: w.note || undefined, w: w.who || undefined, x: w.times });
+/** v2 的旋律一律存成數字，用哪種語言打開都一樣。 */
+export const encodeHomework = (w) => enc({ v: 2, i: w.lessonId || undefined, t: w.title, r: w.R ? toDegrees(w.R, w.position) : undefined, l: w.L ? toDegrees(w.L, w.position) : undefined, p: w.position === 'G' ? 'G' : undefined, h: w.hands, b: w.bpm, n: w.note || undefined, w: w.who || undefined, x: w.times });
 
 /** 解碼並驗證；網址可能被截斷或亂改，有問題就回 null。 */
 export function decodeHomework(token) {
   try {
     const o = dec(token);
-    if (o.v !== 1) return null;
+    if (o.v !== 1 && o.v !== 2) return null;
+    // v1 是老師打的原文，當時不管哪個位置，C（Do）都算第 1 個音
+    const melody = (t) => (t && o.v === 1 ? toDegrees(t, 'C') : t) || undefined;
     const lesson = o.i ? findLesson(String(o.i)) : null;
     const hw = {
       lessonId: lesson ? lesson.id : null, title: text(lesson ? lesson.title : o.t, 40) || L.route.defaultPiece,
-      R: text(o.r, 1200) || undefined, L: text(o.l, 1200) || undefined, position: o.p === 'G' ? 'G' : 'C',
+      R: melody(text(o.r, 1200)), L: melody(text(o.l, 1200)), position: o.p === 'G' ? 'G' : 'C',
       hands: HANDS.includes(o.h) ? o.h : 'R', bpm: int(o.b, 40, 160, 66), note: text(o.n, 300), who: text(o.w, 20), times: int(o.x, 1, 20, 3),
     };
     if (!lesson) {
