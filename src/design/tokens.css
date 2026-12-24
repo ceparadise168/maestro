@@ -1,0 +1,52 @@
+/* tokens.css — 全站唯一可以寫色碼的 CSS。規則與用法見 DESIGN.md，實際長相見 /design/。 */
+:root {
+  color-scheme: light;
+  /* 黏土盒：基底色 */
+  --plum: #2a1846;      /* 文字、最深的塊面 */
+  --plum-2: #5b4a78;    /* 次要文字（奶油底、白底 AA） */
+  --cream: #fff8ea;     /* 琴鍵、紙面 */
+  --cream-2: #f3e6cf;   /* 琴鍵側邊、分隔 */
+  --white: #ffffff;
+  --pink: #ff9cc8;      /* 主色：首頁舞台 */
+  --pink-2: #ffd9ea;
+  --grape: #6a35e0;     /* 答對、進度、已完成 */
+  --grape-2: #e6dbff;
+  --cyan: #4fd3e6;      /* 老師 */
+  --cyan-2: #d3f5fa;
+  --fix: #c91458;       /* 要修的地方。永遠搭配 ✕、漏 等文字 */
+  --fix-2: #ffdbe7;
+  --timing: #8a4b00;    /* 早 / 晚。永遠搭配文字 */
+  --focus: #6a35e0;
+  /* 手指色：只用來代表指號，不拿來表示對錯 */
+  --f1: #ff5347; --f2: #ff9130; --f3: #ffd02e; --f4: #27bd78; --f5: #4b93ff;
+
+  /* 字 */
+  --display: "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --fs-hero: clamp(40px, 11.2vw, 76px);
+  --fs-h1: clamp(28px, 7vw, 40px);
+  --fs-h2: clamp(26px, 6vw, 38px);
+  --fs-h3: 20px;
+  --fs-lead: 18px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+
+  /* 4px 為一格 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --page: 1200px;
+  --read: 680px;
+  --tap: 48px;
+
+  /* 黏土材質：手捏的圓角不會四個角都一樣；厚度在下緣，光從左上來 */
+  --r-pill: 30px 26px 31px 27px;
+  --r-block: 26px 32px 24px 30px;
+  --r-key: 10px 12px 24px 20px;
+  --shine: inset 0 3px 0 rgba(255, 255, 255, .5);
+  --thick: inset 0 -5px 0 rgba(42, 24, 70, .16);
+  --drop: 0 5px 0 rgba(42, 24, 70, .22);
+  --clay: var(--shine), var(--thick), var(--drop);
+  --clay-down: inset 0 3px 0 rgba(42, 24, 70, .14), inset 0 -2px 0 rgba(42, 24, 70, .1), 0 1px 0 rgba(42, 24, 70, .22);
+
+  /* 定格動態：一律 steps()，不用滑順的 ease */
+  --stop: steps(3, end);
+  --t: 240ms;
+}

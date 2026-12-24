@@ -1,0 +1,27 @@
+/* base.css — 重設與文字。 */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--plum); font: 500 var(--fs-body)/1.75 var(--display); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-weight: 900; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); line-height: 1.4; }
+a { color: inherit; }
+b, strong { font-weight: 900; }
+p { text-wrap: pretty; }
+img { display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+code { background: var(--cream-2); padding: 1px 7px; border-radius: 8px; font-size: .94em; }
+.lead { font-size: var(--fs-lead); line-height: 1.7; }
+.note { font-size: var(--fs-small); line-height: 1.65; }
+.warn { color: var(--fix); font-weight: 900; }
+.warn:empty { display: none; }
+.url { overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 12px; }
+h2[tabindex]:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

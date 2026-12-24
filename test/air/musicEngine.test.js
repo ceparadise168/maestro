@@ -10,7 +10,7 @@
  * config 的常數,避免在測試裡複寫魔術數字(改 config 即同步)。
  */
 import { describe, it, expect } from 'vitest';
-import { createMusicEngine } from '../src/musicEngine.js';
+import { createMusicEngine } from '../../src/air/musicEngine.js';
 import {
   SLOTS,
   PENTATONIC_C_MIDI,
@@ -19,7 +19,7 @@ import {
   KEY_OFFSETS,
   DEFAULT_KEY,
   DEFAULT_SCALE,
-} from '../src/config.js';
+} from '../../src/air/config.js';
 
 // ───────────────────────── 契約形狀 ─────────────────────────
 describe('musicEngine — contract', () => {

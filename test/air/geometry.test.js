@@ -10,8 +10,8 @@
  * hysteresis margin(塊中心 / 近邊界 / 對稱)、扇形 path(錨點 = polar 輸出 + 結構)。
  */
 import { describe, it, expect } from 'vitest';
-import * as geometry from '../src/geometry.js';
-import { polar, radiusOf, angleOf, slotForAngle, isInDeadzone, angleMarginToBoundary, sectorPath, keyRect, keyAtPoint } from '../src/geometry.js';
+import * as geometry from '../../src/air/geometry.js';
+import { polar, radiusOf, angleOf, slotForAngle, isInDeadzone, angleMarginToBoundary, sectorPath, keyRect, keyAtPoint } from '../../src/air/geometry.js';
 
 // 浮點容差輔助
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;

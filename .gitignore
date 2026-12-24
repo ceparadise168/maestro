@@ -19,3 +19,6 @@ build/
 *.log
 .vscode/
 .idea/
+
+# Copied from node_modules at build time
+public/mediapipe/

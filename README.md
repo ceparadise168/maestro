@@ -1,45 +1,51 @@
-# 🎼 Maestro
+# Maestro
 
-> 用手在空中演奏音樂的鏡頭手勢遊戲。左手控和弦、右手控音階,邊唱邊比劃伴奏 —— 零樂理門檻,怎麼指都好聽。
+> 沒有鋼琴，也能在桌上練琴。用鏡頭看出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。
+> 由[音樂盒鋼琴教育中心](https://musicboxpiano.com/)製作：<https://maestro.musicboxpiano.com>
 
-鏡頭把你照進畫面,左右各疊一個發光圓盤。系統**只追蹤每隻手的食指尖一個點**(不辨識手勢、不做骨架分類),看它指到哪一塊扇形,就發出那一塊的聲音。
+## 核心想法：一根手指就是一個琴鍵
 
-- **左盤(洋紅)= 和弦**:食指指到某塊 → 該和弦持續鋪底;移到中心 → 停。
-- **右盤(青綠)= 旋律**:從中心**指出去** → 彈那個音;回中心 → 安靜(換你唱)。
-- **自動伴奏律動**:打開後,左手選的和弦會自動刷弦/分解,像有人幫你伴奏。
+初學第一個月，手固定在「五指位置」不移動。所以鏡頭只需要回答「哪根手指敲了桌子」，不必猜指尖落在桌面的哪個座標（一般鏡頭看不準有沒有接觸）。
+畫面上的琴鍵是依指尖位置畫出來的，只負責讓人看懂，不參與判斷。
 
-## 玩法
+## 頁面
 
-用桌機 / 筆電的 **Chrome** 開啟 → 允許使用鏡頭 → 點「開始」→ 舉起雙手,看著食指尖的游標,左手換和弦、右手指出旋律,開始邊唱邊伴奏。
-
-> 🔒 **隱私**:相機畫面 100% 在你的裝置本地處理,絕不上傳任何伺服器。
-
-## 技術棧
-
-| 範圍 | 技術 |
+| 路徑 | 內容 |
 |---|---|
-| 手部追蹤 | [MediaPipe Hands](https://developers.google.com/mediapipe)(只取食指尖 landmark) |
-| 音訊合成 | [Tone.js](https://tonejs.github.io/) |
-| 繪圖 | Canvas 2D(疊在相機畫面上) |
-| 建置 | [Vite](https://vitejs.dev/) · 純前端、無後端 |
-| 測試 | [Vitest](https://vitest.dev/)(純邏輯模組:幾何 / 座標映射 / 樂理) |
+| `/` | 首頁試彈、今天的練習、12 課、練習畫面（`#/start`、`#/l/<課>`、`#/hw=…`、`#/report=…`） |
+| `/teacher/` | 老師出作業（內建曲目或簡譜），用連結傳給學生 |
+| `/no-piano/` | 文章：沒有鋼琴怎麼練琴 |
+| `/air/` | 舊版的隔空和弦玩具，程式在 `src/air/` |
 
-## 本地開發
+沒有後端。作業與回報編在網址 `#` 後面，練習紀錄存在 localStorage，影像不離開裝置。
+
+## 設計
+
+顏色、元件與動態的規則在 [DESIGN.md](DESIGN.md)，實際長相在 `/design/`。五隻黏土小怪對應指號 1 到 5。改過 `src/studio/clay.js` 後，跑 `node tools/bake.mjs` 重拍 `public/clay/` 的圖片。
+
+## 程式（`src/studio/`）
+
+```
+camera（MediaPipe）→ handModel（左右手）→ tapDetector（哪根手指敲了）→ practice
+                                          keybed（畫桌面琴鍵）   ├ judge（等你彈／跟拍／診斷）
+content（曲目、課程）→ theory（簡譜 → 樂譜事件）→ staff（五線譜）   └ plan / store / share
+```
+
+`tapDetector`、`handModel`、`keybed`、`judge`、`theory`、`plan`、`share` 都是純函數，測試在 `test/studio/`。
+
+- 加曲子：`content.js` 的 `PIECES`，旋律用簡譜 1–5。測試會檢查每小節是不是四拍。
+- 調敲擊靈敏度：`tapDetector.js` 的 `TAP_DEFAULTS`。
+- 導回官網的卡片：`cta.js`。只寫官網查得到的事實，連結都帶 `utm_source=maestro`。
+
+## 開發
 
 ```bash
 npm install
-npm run dev      # 開發伺服器(http://localhost:5173)
-npm test         # 單元測試
-npm run build    # 產出 dist/
+npm run dev      # http://localhost:5173（鏡頭需要 localhost 或 HTTPS）
+npm test
+npm run build    # 產出 dist/，由 wrangler.jsonc 部署
 ```
 
-## 架構
+## 授權
 
-純前端,模組各司其職、純邏輯與 I/O 分離(`coordinateMapper` / `musicEngine` / `geometry` 為無 DOM 純函數,可單元測試):
-
-```
-camera → handTracking(MediaPipe)→ coordinateMapper(平滑+死區+遲滯)
-       → musicEngine(塊→和弦/音階)→ audioEngine(Tone.js)+ renderer(Canvas)
-```
-
-完整設計文件見 [`docs/superpowers/specs/`](docs/superpowers/specs/)。
+鋼琴取樣：Salamander Grand Piano V3，Alexander Holm，CC BY 3.0。音樂符號輪廓：Bravura，SIL OFL 1.1。手部模型：MediaPipe Hand Landmarker，Apache 2.0。

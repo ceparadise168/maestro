@@ -1,0 +1,6 @@
+/models/*
+  Cache-Control: public, max-age=604800
+/mediapipe/*
+  Cache-Control: public, max-age=604800
+/samples/*
+  Cache-Control: public, max-age=2592000
