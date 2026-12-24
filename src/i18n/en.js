@@ -14,9 +14,9 @@ export default {
   fingers: ['', 'thumb', 'index', 'middle', 'ring', 'pinky'],
   hands: { R: 'right hand', L: 'left hand', both: 'both hands' },
   notes: { C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', A: 'A', B: 'B' },
-  by: { beethoven: 'Beethoven', german: 'German folk song', american: 'American nursery rhyme', french: 'French folk song', spiritual: 'African American spiritual', bohemian: 'Bohemian folk song', pierpont: 'J. Pierpont' },
+  by: { beethoven: 'Beethoven', german: 'German folk song', american: 'American nursery rhyme', french: 'French folk song', spiritual: 'African American spiritual', bohemian: 'Bohemian folk song', pierpont: 'J. Pierpont', english: 'English nursery rhyme', parraguez: 'Ismael Parraguez' },
   pieces: {},
-  extra: ['s-hot', 's-mary', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-twinkle', 's-hot', 's-mary', 's-rhody', 's-macdonald', 's-london', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: 'A line can’t start with “-”. It makes the note before it longer.',
     unknown: (tok) => `I can’t read “${tok}”. Use letter names or 1–5, 0 (rest), - (hold), / (half beat), . (dotted). Only the five notes under the hand work.`,
@@ -156,5 +156,7 @@ export default {
     l12: { title: 'Same song, new place', why: 'Finger 1 isn’t always C. Move your hand to G and the finger pattern stays the same, but every note is higher. That’s how pianists use all 88 keys.', tips: ['Keep the same fingers and watch how high the notes sit on the staff.', 'After this lesson, real keys are a great next step.'] },
     's-jingle': { title: 'Jingle Bells' }, 's-mary': { title: 'Mary Had a Little Lamb' }, 's-moon': { title: 'Au clair de la lune' }, 's-hot': { title: 'Hot Cross Buns' }, 's-saints': { title: 'When the Saints Go Marching In' },
     's-bun': { title: 'Summ, summ, summ' }, 's-ringL': { title: 'Wake up left finger 4' }, 's-skips': { title: 'Skipping notes' }, 's-readL': { title: 'Read and find the finger (left hand)' },
+    's-cuckoo': { title: 'Cuckoo' }, 's-dodo': { title: 'Fais dodo' }, 's-rhody': { title: 'Go Tell Aunt Rhody' }, 's-twinkle': { title: 'Twinkle, Twinkle, Little Star' }, 's-london': { title: 'London Bridge' },
+    's-macdonald': { title: 'Old MacDonald Had a Farm' }, 's-entchen': { title: 'Alle meine Entchen' }, 's-pollitos': { title: 'Los pollitos dicen' }, 's-frog': { title: 'The Frog Song' },
   },
 };

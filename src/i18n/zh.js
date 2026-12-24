@@ -9,9 +9,9 @@ export default {
   fingers: ['', '大拇指', '食指', '中指', '無名指', '小指'],
   hands: { R: '右手', L: '左手', both: '雙手' },
   notes: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
-  by: { beethoven: '貝多芬', german: '德國民謠', american: '美國民謠', french: '法國民謠', spiritual: '美國靈歌', bohemian: '波希米亞民謠', pierpont: 'J. Pierpont' },
+  by: { beethoven: '貝多芬', german: '德國民謠', american: '美國民謠', french: '法國民謠', spiritual: '美國靈歌', bohemian: '波希米亞民謠', pierpont: 'J. Pierpont', english: '英國童謠', parraguez: 'Ismael Parraguez' },
   pieces: {},
-  extra: ['s-jingle', 's-mary', 's-moon', 's-hot', 's-saints', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-twinkle', 's-jingle', 's-mary', 's-hot', 's-moon', 's-london', 's-saints', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: '開頭不能是延長記號「-」',
     unknown: (tok) => `看不懂「${tok}」。可以用 1–5、0（休止）、-（延長）、/（半拍）、.（附點）`,
@@ -151,5 +151,7 @@ export default {
     l12: { title: '同一首歌，搬家再彈', why: '1 指不是永遠都是 Do。手搬到 G 位置，手指動作一模一樣，音卻全都變高了。真的鋼琴有 88 個鍵，就是這樣換位置彈的。', tips: ['手指照舊，看五線譜上的音高到哪裡去了。', '這一課之後，很適合開始用真的琴鍵練。'] },
     's-jingle': { title: '聖誕鈴聲' }, 's-mary': { title: '瑪莉有隻小綿羊' }, 's-moon': { title: '在月光下' }, 's-hot': { title: '熱十字麵包' }, 's-saints': { title: '聖者的行進' },
     's-bun': { title: '嗡嗡嗡' }, 's-ringL': { title: '叫醒左手無名指' }, 's-skips': { title: '跳著走' }, 's-readL': { title: '看譜找手指（左手）' },
+    's-cuckoo': { title: '布穀鳥' }, 's-dodo': { title: '睡吧，小弟弟' }, 's-rhody': { title: '羅蒂姑媽' }, 's-twinkle': { title: '小星星' }, 's-london': { title: '倫敦鐵橋' },
+    's-macdonald': { title: '王老先生有塊地' }, 's-entchen': { title: '小鴨子' }, 's-pollitos': { title: '小雞說' }, 's-frog': { title: '青蛙合唱' },
   },
 };

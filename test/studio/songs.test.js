@@ -38,7 +38,7 @@ describe('曲譜頁', () => {
     for (const l of LANGS) {
       setLocale(l.ui);
       for (const s of l.copy.songs) {
-        const notes = buildScore(resolvePiece(findLesson(s.lesson).piece), 'R').steps.length;
+        const notes = buildScore(resolvePiece(findLesson(s.lesson).piece), findLesson(s.lesson).hands).steps.length;
         expect(pages[`${l.base.slice(1)}songs/${s.slug}/index.html`].match(/class="note"><(line|ellipse)/g).length, `${l.id} ${s.slug}`).toBe(notes * 2);
       }
     }
@@ -47,12 +47,15 @@ describe('曲譜頁', () => {
   it('文案說的重複小節和樂譜相符（各語言的旋律版本不同）', () => {
     const REPEATS = {
       ode: [[1, 5, 3]], jingle: [[1, 9, 6]], moon: [[1, 5, 4]], hot: [[1, 2, 1], [1, 4, 1]], bun: [[1, 5, 2], [3, 4, 1]], bee: [[1, 5, 2], [1, 13, 2]],
+      cuckoo: [[1, 2, 1], [8, 9, 2]], dodo: [[1, 5, 2]], twinkle: [[1, 9, 4], [5, 7, 2]], london: [[1, 5, 2], [2, 4, 1]], macdonald: [[1, 5, 3], [1, 13, 3]],
+      entchen: [[3, 5, 2]], pollitos: [[2, 4, 1]], frog: [[5, 6, 1], [2, 8, 1]],
     };
     const LOCAL = { ja: { bee: [[5, 13, 4]] }, ko: { bee: [[1, 13, 2]] } };
     for (const l of LANGS) {
       setLocale(l.ui);
       for (const s of l.copy.songs) {
-        const bars = resolvePiece(findLesson(s.lesson).piece).R.split('|').map((b) => b.trim());
+        const piece = resolvePiece(findLesson(s.lesson).piece);
+        const bars = (piece.line || piece.R).split('|').map((b) => b.trim());
         expect(bars[s.hard.bar - 1], `${l.id} ${s.slug}`).toBeTruthy();
         for (const [a, b, n] of LOCAL[l.id]?.[s.key] || REPEATS[s.key] || []) expect(bars.slice(a - 1, a - 1 + n), `${l.id} ${s.slug} ${a}→${b}`).toEqual(bars.slice(b - 1, b - 1 + n));
         if (s.key === 'ode') { const d = bars.join(' ').match(/[1-5]/g).map(Number); expect(Math.max(...d.slice(1).map((x, i) => Math.abs(x - d[i])))).toBe(1); }

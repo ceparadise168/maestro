@@ -11,8 +11,9 @@ export function start() {
   // 沒有 JS 也看得到完整的譜；這裡只加上「聽一次」和跟著走的游標。
   const box = document.querySelector('[data-song]');
   const btn = document.querySelector('[data-play]');
-  const piece = resolvePiece(findLesson(box.dataset.song).piece);
-  const score = buildScore(piece, 'R');
+  const { piece: id, hands } = findLesson(box.dataset.song);
+  const piece = resolvePiece(id);
+  const score = buildScore(piece, hands);
   const piano = createPiano();
   let timers = [];
   let staff = null;
@@ -34,7 +35,7 @@ export function start() {
     await piano.unlock();
     if (mine !== run) return;
     const shown = [...box.children].find((el) => el.offsetParent);
-    staff = createStaff(score, { width: shown.matches('.wide') ? 640 : 330, hands: 'R', hints: 'full' });
+    staff = createStaff(score, { width: shown.matches('.wide') ? 640 : 330, hands, hints: 'full' });
     mount(shown, staff.el);
     const beat = 60 / piece.bpm;
     const t0 = piano.now() + 0.2;

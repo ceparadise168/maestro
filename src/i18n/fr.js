@@ -14,9 +14,9 @@ export default {
   fingers: ['', 'pouce', 'index', 'majeur', 'annulaire', 'auriculaire'],
   hands: { R: 'main droite', L: 'main gauche', both: 'deux mains' },
   notes: { C: 'Do', D: 'Ré', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
-  by: { beethoven: 'Beethoven', german: 'Chanson populaire allemande', american: 'Comptine américaine', french: 'Chanson populaire française', spiritual: 'Spiritual afro-américain', bohemian: 'Chanson populaire de Bohême', pierpont: 'J. Pierpont' },
+  by: { beethoven: 'Beethoven', german: 'Chanson populaire allemande', american: 'Comptine américaine', french: 'Chanson populaire française', spiritual: 'Spiritual afro-américain', bohemian: 'Chanson populaire de Bohême', pierpont: 'J. Pierpont', english: 'Comptine anglaise', parraguez: 'Ismael Parraguez' },
   pieces: {},
-  extra: ['s-moon', 's-jingle', 's-mary', 's-saints', 's-hot', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-moon', 's-dodo', 's-twinkle', 's-jingle', 's-mary', 's-saints', 's-hot', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: 'On ne peut pas commencer par « - ». Ce signe prolonge la note précédente.',
     unknown: (tok) => `Je ne comprends pas « ${tok} ». Utilisez Do Ré Mi ou 1–5, 0 (silence), - (prolonger), / (demi-temps), . (pointée). Seules les cinq notes sous la main sont possibles.`,
@@ -156,5 +156,7 @@ export default {
     l12: { title: 'Même air, autre endroit', why: 'Le doigt 1 n’est pas toujours sur Do. En position de Sol, les gestes restent les mêmes, mais tout sonne plus aigu. C’est ainsi qu’on parcourt les 88 touches.', tips: ['Gardez les mêmes doigts et regardez de combien les notes montent sur la portée.', 'Après cette leçon, c’est le bon moment pour passer à de vraies touches.'] },
     's-jingle': { title: 'Vive le vent (Jingle Bells)' }, 's-mary': { title: 'Mary Had a Little Lamb' }, 's-moon': { title: 'Au clair de la lune' }, 's-hot': { title: 'Hot Cross Buns' }, 's-saints': { title: 'Oh When the Saints' },
     's-bun': { title: 'Summ, summ, summ' }, 's-ringL': { title: 'Réveiller le doigt 4 gauche' }, 's-skips': { title: 'Notes en sautant' }, 's-readL': { title: 'Lire la note, trouver le doigt (gauche)' },
+    's-cuckoo': { title: 'Coucou' }, 's-dodo': { title: 'Fais dodo, Colas mon p’tit frère' }, 's-rhody': { title: 'Go Tell Aunt Rhody' }, 's-twinkle': { title: 'Ah ! vous dirai-je, maman' }, 's-london': { title: 'London Bridge' },
+    's-macdonald': { title: 'Le vieux MacDonald' }, 's-entchen': { title: 'Alle meine Entchen' }, 's-pollitos': { title: 'Los pollitos dicen' }, 's-frog': { title: 'Le chant des grenouilles' },
   },
 };

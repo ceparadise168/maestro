@@ -14,9 +14,9 @@ export default {
   fingers: ['', 'pulgar', 'índice', 'medio', 'anular', 'meñique'],
   hands: { R: 'mano derecha', L: 'mano izquierda', both: 'dos manos' },
   notes: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
-  by: { beethoven: 'Beethoven', german: 'Canción popular alemana', american: 'Canción infantil estadounidense', french: 'Canción popular francesa', spiritual: 'Espiritual afroamericano', bohemian: 'Canción popular de Bohemia', pierpont: 'J. Pierpont' },
+  by: { beethoven: 'Beethoven', german: 'Canción popular alemana', american: 'Canción infantil estadounidense', french: 'Canción popular francesa', spiritual: 'Espiritual afroamericano', bohemian: 'Canción popular de Bohemia', pierpont: 'J. Pierpont', english: 'Canción infantil inglesa', parraguez: 'Ismael Parraguez' },
   pieces: {},
-  extra: ['s-mary', 's-jingle', 's-saints', 's-moon', 's-hot', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-pollitos', 's-twinkle', 's-mary', 's-london', 's-jingle', 's-saints', 's-moon', 's-hot', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: 'No se puede empezar con «-». Sirve para alargar la nota anterior.',
     unknown: (tok) => `No entiendo «${tok}». Usa Do Re Mi o 1–5, 0 (silencio), - (alargar), / (medio pulso), . (puntillo). Solo valen las cinco notas que están bajo la mano.`,
@@ -156,5 +156,7 @@ export default {
     l12: { title: 'La misma pieza en otro sitio', why: 'El dedo 1 no siempre es Do. Al llevar la mano a la posición de Sol, los dedos hacen lo mismo, pero todo suena más agudo. Así se recorren las 88 teclas.', tips: ['Mantén los mismos dedos y fíjate en cuánto suben las notas en el pentagrama.', 'Después de esta lección, es buen momento para pasar a teclas de verdad.'] },
     's-jingle': { title: 'Navidad, Navidad (Jingle Bells)' }, 's-mary': { title: 'María tenía un corderito' }, 's-moon': { title: 'Au clair de la lune' }, 's-hot': { title: 'Hot Cross Buns' }, 's-saints': { title: 'Cuando los santos (When the Saints)' },
     's-bun': { title: 'Summ, summ, summ' }, 's-ringL': { title: 'Despierta el dedo 4 izquierdo' }, 's-skips': { title: 'Notas a saltos' }, 's-readL': { title: 'Lee y encuentra el dedo (izquierda)' },
+    's-cuckoo': { title: 'El cucú' }, 's-dodo': { title: 'Fais dodo' }, 's-rhody': { title: 'Go Tell Aunt Rhody' }, 's-twinkle': { title: 'Estrellita, ¿dónde estás?' }, 's-london': { title: 'El puente de Londres' },
+    's-macdonald': { title: 'El viejo MacDonald' }, 's-entchen': { title: 'Alle meine Entchen' }, 's-pollitos': { title: 'Los pollitos dicen' }, 's-frog': { title: 'La canción de la rana' },
   },
 };

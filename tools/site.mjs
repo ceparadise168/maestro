@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { LOCALES, setLocale } from '../src/i18n/index.js';
 import { findLesson, resolvePiece } from '../src/studio/content.js';
-import { buildScore, parseNotation, midiFor, noteName, fingerName } from '../src/studio/theory.js';
+import { buildScore, sliceScore, midiFor, noteName, fingerName, handName, relayNote, degreeToFinger, POSITIONS } from '../src/studio/theory.js';
 import { createStaff } from '../src/studio/staff.js';
 
 export const SITE = 'https://maestro.musicboxpiano.com';
@@ -48,6 +48,12 @@ export function stripBar(bar, label = (n) => n, hold = ' –') {
   }).join(' ');
 }
 
+/** 接力旋律：左手的音加底色。label 收到的是 relay 寫法的字母（見 theory.js）。 */
+const relayBar = (bar, label, hold) => bar.trim().split(/\s+/).map((tok) => {
+  const html = stripBar(tok, label, hold);
+  return tok[0] !== '0' && relayNote(tok[0]).hand === 'L' ? html.replace(/^<(\w+)/, '<$1 class="lh"') : html;
+}).join(' ');
+
 /** 各語言對應的頁面。曲譜頁用 key 配對：同一段旋律在各地可能是不同的歌名和網址。 */
 function pathOf(id, page) {
   const { base } = LOCALES.find((l) => l.id === id);
@@ -62,6 +68,13 @@ function renderLocale(loc) {
   const B = loc.base;
   const site = (path, campaign) => `https://musicboxpiano.com/${path}?utm_source=maestro&amp;utm_medium=referral&amp;utm_campaign=${campaign}${loc.id === 'zh' ? '' : `&amp;utm_content=${loc.id}`}`;
   const note = (degree) => noteName(midiFor('R', degree));
+  /** 接力旋律的一個音：中文寫簡譜（首調，1 是主音），其他語言寫音名。 */
+  const relayLabel = (ch, tonic) => {
+    const n = relayNote(ch);
+    if (C.song.names) return noteName(POSITIONS.M[n.hand][degreeToFinger(n.hand, n.degree) - 1]);
+    const STEP = 'CDEFGAB';
+    return ((STEP.indexOf(ch.toUpperCase()) - STEP.indexOf(tonic) + 7) % 7) + 1;
+  };
 
   const langLinks = (page) => LOCALES.map((l) => {
     const href = pathOf(l.id, page) || `${l.base}songs/`;
@@ -301,14 +314,17 @@ ${G.faq[1].map(([q, a]) => `    <h3>${q}</h3>\n    <p>${a}</p>`).join('\n')}${G.
   function songPage(song) {
     const S = C.song;
     const { name, slug, lesson, hard } = song;
-    const piece = resolvePiece(findLesson(lesson).piece);
-    const bars = piece.R.split('|');
-    const score = buildScore(piece, 'R');
-    const staff = (width) => drawStaff(score, { width, hands: 'R', hints: 'full' });
+    const { piece: id, hands } = findLesson(lesson);
+    const piece = resolvePiece(id);
+    const two = hands === 'both';
+    const bars = (piece.line || piece.R).split('|');
+    const score = buildScore(piece, hands);
+    const staff = (width) => drawStaff(score, { width, hands, hints: 'full' });
     const i = C.songs.indexOf(song);
     const next = [1, 2, 3].map((d) => C.songs[(i + d) % C.songs.length]);
-    const label = S.names ? (n) => (n === '0' ? '0' : note(Number(n))) : undefined;
-    const said = parseNotation(bars[hard.bar - 1]).map((n) => S.dur(S.names ? note(n.degree) : fingerName(n.degree), n.dur));
+    const label = two ? (ch) => (ch === '0' ? '0' : relayLabel(ch, piece.tonic)) : S.names ? (n) => (n === '0' ? '0' : note(Number(n))) : undefined;
+    const strip = (b) => (two ? relayBar : stripBar)(b, label, S.hold);
+    const said = sliceScore(score, hard.bar - 1, hard.bar - 1).steps.map(({ notes: [n] }) => S.dur(S.names ? noteName(n.midi) : two ? S.two.by(handName(n.hand), fingerName(n.finger)) : fingerName(n.finger), n.dur));
     const page = { song: song.key };
     return shell({
       page, title: S.title(song), desc: S.desc(song), script: 'song',
@@ -318,8 +334,8 @@ ${G.faq[1].map(([q, a]) => `    <h3>${q}</h3>\n    <p>${a}</p>`).join('\n')}${G.
         head: duo(S.h1(song), song.intro, ['3-sing', 1], `
       <p class="row"><a class="cta" href="${B}#/l/${lesson}">${S.cta}</a></p>`, false),
         main: `    <p class="note"><a class="link" href="${B}songs/">${S.all}</a></p>
-    <dl class="facts"><div><dt>${S.facts[0]}</dt><dd>${bars.length}</dd></div><div><dt>${S.facts[1]}</dt><dd>${piece.bpm}</dd></div><div><dt>${S.facts[2]}</dt><dd>4/4</dd></div></dl>
-    <p class="note">${S.about(song)}</p>
+    <dl class="facts"><div><dt>${S.facts[0]}</dt><dd>${bars.length}</dd></div><div><dt>${S.facts[1]}</dt><dd>${piece.bpm}</dd></div><div><dt>${S.facts[2]}</dt><dd>${score.beatsPerBar}/4</dd></div></dl>
+    <p class="note">${(two ? S.two : S).about(song)}</p>
 
     <h2>${S.staff[0]}</h2>
     <p>${S.staff[1]}</p>
@@ -327,8 +343,8 @@ ${G.faq[1].map(([q, a]) => `    <h3>${q}</h3>\n    <p>${a}</p>`).join('\n')}${G.
     <p class="row"><button class="btn" type="button" data-play hidden>${ui.song.play}</button></p>
 
     <h2>${S.strip[0]}</h2>
-    <p>${S.strip[1]}</p>
-    <ol class="jianpu${S.names ? ' names' : ''}">${bars.map((b) => `<li>${stripBar(b, label, S.hold)}</li>`).join('')}</ol>
+    <p>${two ? S.two.strip(score.beatsPerBar, piece.tonic) : S.strip[1](score.beatsPerBar)}</p>
+    <ol class="jianpu${S.names ? ' names' : ''}">${bars.map((b) => `<li${b.trim().split(' ').length > 6 ? ' class="dense"' : ''}>${strip(b)}</li>`).join('')}</ol>
     <p class="note">${S.strip[2]}</p>
 
     <h2>${S.form}</h2>

@@ -7,10 +7,14 @@
 
 import { L } from '../i18n/index.js';
 
-/** 各位置每根手指對應的 MIDI。索引 = 指號 - 1(1 = 大拇指)。 */
+/**
+ * 各位置每根手指對應的 MIDI。索引 = 指號 - 1(1 = 大拇指)。
+ * M（接力）：兩手大拇指靠在一起，十根手指管連續十個白鍵。旋律超出五個音時，兩手輪流彈，手還是不用移動。
+ */
 export const POSITIONS = {
   C: { R: [60, 62, 64, 65, 67], L: [55, 53, 52, 50, 48] },
   G: { R: [67, 69, 71, 72, 74], L: [50, 48, 47, 45, 43] },
+  M: { R: [60, 62, 64, 65, 67], L: [59, 57, 55, 53, 52] },
 };
 
 const LETTERS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -50,6 +54,16 @@ const degreeOf = (name, position) => {
 };
 const TOKEN = new RegExp(`^([0-5]|${NAME_RE})(-*)(\\/?)(\\.?)$`, 'i');
 const TOKEN_DOT = new RegExp(`^([0-5]|${NAME_RE})(\\.?)$`, 'i');
+
+/** 接力旋律的寫法：小寫 e f g a b 是左手（Mi 到 Si），大寫 C D E F G 是右手（Do 到 Sol）。 */
+const RELAY = 'efgabCDEFG';
+export const relayNote = (ch) => { const i = RELAY.indexOf(ch); return { hand: i < 5 ? 'L' : 'R', degree: (i % 5) + 1 }; };
+
+/** 把一條接力旋律拆成左右手，沒輪到的那隻手補上一樣長的休止。 */
+export function relay(line) {
+  const part = (hand) => line.replace(/[a-gC-G]/g, (ch) => { const n = relayNote(ch); return n.hand === hand ? n.degree : 0; });
+  return { position: 'M', line, R: part('R'), L: part('L') };
+}
 
 export class NotationError extends Error {}
 

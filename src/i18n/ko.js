@@ -12,9 +12,9 @@ export default {
   fingers: ['', '엄지', '검지', '중지', '약지', '새끼손가락'],
   hands: { R: '오른손', L: '왼손', both: '양손' },
   notes: { C: '도', D: '레', E: '미', F: '파', G: '솔', A: '라', B: '시' },
-  by: { beethoven: '베토벤', german: '독일 민요', american: '미국 동요', french: '프랑스 민요', spiritual: '미국 영가', bohemian: '보헤미아 민요', pierpont: 'J. 피어폰트' },
+  by: { beethoven: '베토벤', german: '독일 민요', american: '미국 동요', french: '프랑스 민요', spiritual: '미국 영가', bohemian: '보헤미아 민요', pierpont: 'J. 피어폰트', english: '영국 동요', parraguez: '이스마엘 파라게스' },
   pieces: { bee: 'beeKo', mary: 'mary3', maryL: 'mary3L', maryG: 'mary3G' },
-  extra: ['s-mary', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
+  extra: ['s-twinkle', 's-mary', 's-cuckoo', 's-jingle', 's-saints', 's-moon', 's-ringL', 's-skips', 's-readL'],
   notation: {
     dash: '‘-’로 시작할 수 없어요. 앞의 음을 늘이는 기호예요.',
     unknown: (tok) => `‘${tok}’ 부분을 읽을 수 없어요. 도레미 또는 1~5, 0(쉼표), -(늘임), /(반 박), .(점음표)를 쓸 수 있어요. 손 아래에 있는 다섯 음만 가능해요.`,
@@ -154,5 +154,7 @@ export default {
     l12: { title: '같은 곡, 다른 자리', why: '1번 손가락이 항상 도는 아니에요. 손을 솔 자리로 옮기면 손가락 움직임은 같고 소리만 높아져요. 88개 건반도 이렇게 자리를 옮기며 쳐요.', tips: ['손가락은 그대로 두고 오선에서 음이 얼마나 높아졌는지 보세요.', '이 레슨을 마치면 진짜 건반으로 연습하기 좋은 때예요.'] },
     's-jingle': { title: '징글벨' }, 's-mary': { title: '비행기' }, 's-moon': { title: '달빛 아래서' }, 's-hot': { title: '핫 크로스 번' }, 's-saints': { title: '성자의 행진' },
     's-bun': { title: '붕붕붕' }, 's-ringL': { title: '왼손 약지 깨우기' }, 's-skips': { title: '건너뛰며 치기' }, 's-readL': { title: '악보 보고 손가락 찾기 (왼손)' },
+    's-cuckoo': { title: '뻐꾸기' }, 's-dodo': { title: '프랑스 자장가 ‘Fais dodo’' }, 's-rhody': { title: '로디 아주머니' }, 's-twinkle': { title: '작은 별' }, 's-london': { title: '런던 다리' },
+    's-macdonald': { title: '맥도날드 아저씨' }, 's-entchen': { title: '아기 오리' }, 's-pollitos': { title: '병아리 노래' }, 's-frog': { title: '개구리 노래' },
   },
 };

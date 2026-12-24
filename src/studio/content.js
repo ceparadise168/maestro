@@ -5,10 +5,12 @@
  *  - 一課只多一個新東西，而且說清楚「為什麼要練這個」。
  *  - 先手指、再節奏、再旋律、再左手、最後才雙手；雙手先反向（兩手同指號）再各走各的。
  *  - 最後換到 G 位置，避免學生以為「1 指永遠是 Do」。
+ *  - 超出五個音的名曲用「接力」位置（theory.js 的 M）：兩手靠在一起輪流彈，一次還是只彈一個音。
  * 旋律皆為公版民謠或古典主題。文字（曲名、為什麼練、提醒）在 src/i18n/，這裡只放和語言無關的東西。
  */
 
 import { L } from '../i18n/index.js';
+import { relay } from './theory.js';
 
 export const PIECES = {
   wake: { R: '1- 2- | 3- 4- | 5- 4- | 3- 2- | 1---', L: '1- 2- | 3- 4- | 5- 4- | 3- 2- | 1---', bpm: 60 },
@@ -35,6 +37,17 @@ export const PIECES = {
   jingle: { by: 'pierpont', R: '3 3 3- | 3 3 3- | 3 5 1. 2/ | 3--- | 4 4 4. 4/ | 4 3 3 3/ 3/ | 3 2 2 3 | 2- 5- | 3 3 3- | 3 3 3- | 3 5 1. 2/ | 3--- | 4 4 4. 4/ | 4 3 3 3/ 3/ | 5 5 4 2 | 1---', bpm: 88 },
   moon: { by: 'french', R: '1 1 1 2 | 3- 2- | 1 3 2 2 | 1--- | 1 1 1 2 | 3- 2- | 1 3 2 2 | 1---', bpm: 80 },
   saints: { by: 'spiritual', R: '0 1 3 4 | 5--- | 0 1 3 4 | 5--- | 0 1 3 4 | 5- 3- | 1- 3- | 2--- | 0 3 3 2 | 1-- 1 | 3- 5 5 | 4- 3 4 | 5- 3- | 1- 2- | 1---', bpm: 92 },
+  // 三拍子
+  cuckoo: { by: 'german', beatsPerBar: 3, R: '5 3- | 5 3- | 2 1 2 | 1-- | 2 2 3 | 4- 2 | 3 3 4 | 5- 3 | 5- 3 | 5- 3 | 4 3 2 | 1--', bpm: 88 },
+  dodo: { by: 'french', beatsPerBar: 3, R: '3- 2 | 1- 1 | 2 1 2 | 3- 1 | 3- 2 | 1- 1 | 2 3 2 | 1--', bpm: 80 },
+  rhody: { by: 'american', R: '3- 3 2 | 1- 1- | 2- 2 4 | 3 2 1- | 5- 5 4 | 3- 1 1 | 2 4 3 2 | 1---', bpm: 84 },
+  // 兩手接力。tonic 是主音，中文的簡譜要用它換算
+  twinkle: { by: 'french', tonic: 'G', ...relay('g g D D | E E D- | C C b b | a a g- | D D C C | b b a- | D D C C | b b a- | g g D D | E E D- | C C b b | a a g-'), bpm: 80 },
+  london: { by: 'english', tonic: 'G', ...relay('D. E/ D C | b C D- | a b C- | b C D- | D. E/ D C | b C D- | a- D- | b g--'), bpm: 84 },
+  macdonald: { by: 'american', tonic: 'C', ...relay('C C C g | a a g- | E E D D | C-- g | C C C g | a a g- | E E D D | C-- g/ g/ | C C C g/ g/ | C C C- | C/ C/ C C/ C/ C | C/ C/ C/ C/ C C | C C C g | a a g- | E E D D | C---'), bpm: 88 },
+  entchen: { by: 'german', tonic: 'G', ...relay('g a b C | D- D- | E E E E | D--- | E E E E | D--- | C C C C | b- b- | D D D D | g---'), bpm: 92 },
+  pollitos: { by: 'parraguez', tonic: 'G', ...relay('g a b C | D- D- | E E E E | D- D- | C C C C | b- b- | a a a a | g- g-'), bpm: 92 },
+  frog: { by: 'german', tonic: 'G', ...relay('g a b C | b a g- | b C D E | D C b- | g 0 g 0 | g 0 g 0 | g/ g/ a/ a/ b/ b/ C/ C/ | b a g-'), bpm: 80 },
   read: { random: { hand: 'R', bars: 4 }, bpm: 60 },
   readL: { random: { hand: 'L', bars: 4 }, bpm: 60 },
 };
@@ -73,6 +86,15 @@ export const EXTRA_SONGS = [
   { id: 's-skips', piece: 'skips', hands: 'R', hints: 'finger' },
   { id: 's-readL', piece: 'readL', hands: 'L', hints: 'none' },
   { id: 's-bun', piece: 'bun', hands: 'R', hints: 'finger' },
+  { id: 's-cuckoo', piece: 'cuckoo', hands: 'R', hints: 'finger' },
+  { id: 's-dodo', piece: 'dodo', hands: 'R', hints: 'finger' },
+  { id: 's-rhody', piece: 'rhody', hands: 'R', hints: 'finger' },
+  { id: 's-twinkle', piece: 'twinkle', hands: 'both', hints: 'finger' },
+  { id: 's-london', piece: 'london', hands: 'both', hints: 'finger' },
+  { id: 's-macdonald', piece: 'macdonald', hands: 'both', hints: 'finger' },
+  { id: 's-entchen', piece: 'entchen', hands: 'both', hints: 'finger' },
+  { id: 's-pollitos', piece: 'pollitos', hands: 'both', hints: 'finger' },
+  { id: 's-frog', piece: 'frog', hands: 'both', hints: 'finger' },
 ].map(lesson);
 export const extraSongs = () => L.extra.map((id) => EXTRA_SONGS.find((l) => l.id === id));
 
