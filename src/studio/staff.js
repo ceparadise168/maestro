@@ -86,8 +86,10 @@ export function createStaff(score, { width, hands, hints }) {
         const mark = svg('text', { x, y: above ? yTop - 8 : yTop - 12, class: 'mark' });
         g.append(mark);
         root.append(g);
-        at.set(`${s.index}${hand}`, { g, mark });
-        if (!pos.has(s.index)) pos.set(s.index, { x: x - 15, y: y0 + 6, row: r });
+        // 分句 / 單小節練習時，外面用的是整首曲子的音符編號
+        const id = s.srcIndex ?? s.index;
+        at.set(`${id}${hand}`, { g, mark });
+        if (!pos.has(id)) pos.set(id, { x: x - 15, y: y0 + 6, row: r });
       }
     });
     for (let m = 0; m <= to - from; m++) {

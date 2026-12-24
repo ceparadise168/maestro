@@ -260,12 +260,15 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
 
   // ── 只練一小節：放慢，連續三次彈對 ──
   function startDrill(d) {
+    setDrill(d);
+    tempo();
+  }
+  function setDrill(d) {
     st.back = { bpm: st.bpm, range: st.range };
     st.drill = { ...d, clean: 0 };
     st.range = [d.from, d.to];
     st.bpm = d.bpm;
     build();
-    tempo();
   }
   function endDrill() {
     st.bpm = st.back.bpm;
@@ -410,10 +413,11 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
   labelInput();
   tapHandler = freePlay;
   build();
-  if (start.bar != null) startReady(start.bar);
+  // 從「先修上次卡住的地方」進來：直接進入單小節練習，連續三次對了才算修好
+  if (start.bar != null && start.bar < full().measures) setDrill({ from: start.bar, to: start.bar, bpm: clampBpm(goalBpm * 0.75) });
   idle();
+  if (st.drill) say('先修這一小節：跟拍子彈，連續三次對了就過關。');
   if (load().input === 'camera' || start.first) openCamera(!start.first);
-  function startReady(bar) { st.range = [bar, bar]; build(); }
 
   let w = staffBox.clientWidth;
   const onResize = () => { if (Math.abs(staffBox.clientWidth - w) < 8) return; w = staffBox.clientWidth; if (!st.running) { drawStaff(); staff.setCurrent(srcIndex(score.steps[0])); } };
