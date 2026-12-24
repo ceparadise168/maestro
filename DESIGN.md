@@ -50,6 +50,12 @@
 - 材質固定三層：上緣亮邊、下緣厚度、落影（`--clay`）。按下去用 `--clay-down`。不用漸層、玻璃或模糊。
 - 色塊從左到右鋪滿整個畫面（`.band.on-*`），不用卡片框住每一段。
 
+## 多語言
+
+- 字型在 `tokens.css` 依語言換：中文 Chiron GoRound TC、日文 M PLUS Rounded 1c、韓文標題 Bagel Fat One 配內文 Noto Sans KR、其他 Nunito。日文不能沿用中文字型，字形不同。
+- 標題用 `--heading`，內文用 `--display`。韓文標題只有一種粗細，所以粗細也走 `--heading-weight`。
+- 德文字長、法文手指名長：版面不要假設文字只有一行，寬度 360px 要放得下。
+
 ## 動態
 
 - 一秒 12 格的定格感：3D 用 `FRAME_MS`，CSS 用 `steps()`。

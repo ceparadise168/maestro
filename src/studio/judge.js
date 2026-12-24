@@ -3,7 +3,8 @@
  *
  * 診斷的原則跟老師上課一樣：一次只講一件最重要的事，而且要講得出下一步怎麼練。
  */
-import { FINGER_NAMES, HAND_NAMES } from './theory.js';
+import { L } from '../i18n/index.js';
+import { fingerName, handName } from './theory.js';
 
 /** 「等你彈」：彈對才往下走，不計時。 */
 export function createWaitSession(score) {
@@ -116,16 +117,9 @@ export function judgeTempo(score, taps, { bpm, latency = 0, autoLatency = false 
 
 export const isPass = (r) => r.accuracy >= 0.9 && r.onTime >= 0.8 && r.extra <= Math.max(1, r.notes.length * 0.1);
 
-const FINGER_TIPS = {
-  1: '大拇指用側邊輕輕按，不要整根壓下去。',
-  2: '食指先抬高一點再放下，其他手指不要動。',
-  3: '中指抬起時，手腕保持不動。',
-  4: '無名指本來就最難單獨抬起來，每個人都一樣。其他四指放鬆不動，單獨動無名指，慢慢做五下。',
-  5: '小指容易整根躺平。讓它站在指尖上，手腕不要往外倒。',
-};
-
 /** 找出最值得先修的一件事。回傳 { kind, title, how, drill? }。 */
 export function diagnose(r, score) {
+  const J = L.judge;
   const bad = r.notes.filter((n) => n.state !== 'ok');
   const count = (list, f) => list.reduce((m, x) => m.set(f(x), (m.get(f(x)) || 0) + 1), new Map());
   const top = (m) => [...m.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -133,7 +127,7 @@ export function diagnose(r, score) {
   const drill = (measure) => ({ from: measure, to: measure, bpm: Math.max(40, Math.round(r.bpm * 0.75)) });
 
   if (r.notes.length && r.notes.every((n) => n.state === 'miss')) {
-    return { kind: 'silent', title: '這次幾乎沒有收到你的敲擊', how: '手指先抬高約兩公分再放下；或回到設定，重新確認鏡頭看得到十根手指。' };
+    return { kind: 'silent', title: J.silent[0], how: J.silent[1] };
   }
   const barErr = new Map();
   for (const n of bad) barErr.set(n.measure, (barErr.get(n.measure) || 0) + 1);
@@ -143,38 +137,38 @@ export function diagnose(r, score) {
   if (pair && pair[1] >= 2) {
     const [h, want, got] = pair[0];
     const m = bad.find((n) => n.hand === h && n.finger === +want && n.got === +got).measure;
-    return { kind: 'finger', title: `${HAND_NAMES[h]}該用 ${want} 指（${FINGER_NAMES[want]}）時，有 ${pair[1]} 次按成 ${got} 指`, how: FINGER_TIPS[want], drill: drill(m), hand: h, finger: +want };
+    return { kind: 'finger', title: J.finger(handName(h), fingerName(want), want, got, pair[1]), how: J.tips[want], drill: drill(m), hand: h, finger: +want };
   }
   // 2. 錯誤集中的小節
   if (r.accuracy < 0.9 && bad.length) {
     const [m, k] = top(barErr);
     const inBar = r.notes.filter((n) => n.measure === m).length;
-    if (r.accuracy < 0.6) return { kind: 'tempo', title: '這個速度還太快', how: `先降到每分鐘 ${Math.max(40, Math.round(r.bpm * 0.75))} 拍，或回到「等你彈」把每個音找穩。慢慢彈對，比快快彈錯有用。`, slower: Math.max(40, Math.round(r.bpm * 0.75)) };
-    return { kind: 'bar', title: `第 ${m + 1} 小節最需要練（${inBar} 個音漏了或錯了 ${k} 個）`, how: '先不要從頭彈。只練這一小節，放慢，連續三次彈對再接回去。', drill: drill(m) };
+    if (r.accuracy < 0.6) return { kind: 'tempo', title: J.fast[0], how: J.fast[1](Math.max(40, Math.round(r.bpm * 0.75))), slower: Math.max(40, Math.round(r.bpm * 0.75)) };
+    return { kind: 'bar', title: J.bar[0](m + 1, inBar, k), how: J.bar[1], drill: drill(m) };
   }
   // 3. 長音沒數滿
   const ok = r.notes.filter((n) => n.state === 'ok');
   const afterLong = ok.filter((n) => { const p = r.notes.filter((q) => q.hand === n.hand && q.beat < n.beat).pop(); return p && p.dur >= 2; });
   const rushed = afterLong.filter((n) => n.timing === 'early');
   if (rushed.length >= 2 && rushed.length / afterLong.length >= 0.4) {
-    return { kind: 'long', title: '長音後面的那個音，常常太早進來', how: '長音按住時，心裡照樣數「二、三、四」，數完才換下一個音。', drill: drill(rushed[0].measure) };
+    return { kind: 'long', title: J.long[0], how: J.long[1], drill: drill(rushed[0].measure) };
   }
   // 4. 越彈越快 / 越彈越慢
   if (ok.length >= 8) {
     const third = Math.floor(ok.length / 3);
     const mean = (a) => a.reduce((s, n) => s + n.err, 0) / a.length;
     const drift = mean(ok.slice(-third)) - mean(ok.slice(0, third));
-    if (drift < -90) return { kind: 'rush', title: '越彈越快了', how: '彈的時候聽著節拍器，每小節第一拍跟它對齊。' };
-    if (drift > 90) return { kind: 'drag', title: '越彈越慢，後面跟不上拍子', how: `先用每分鐘 ${Math.round(r.bpm * 0.85)} 拍練穩，再加回來。`, slower: Math.round(r.bpm * 0.85) };
+    if (drift < -90) return { kind: 'rush', title: J.rush[0], how: J.rush[1] };
+    if (drift > 90) return { kind: 'drag', title: J.drag[0], how: J.drag[1](Math.round(r.bpm * 0.85)), slower: Math.round(r.bpm * 0.85) };
   }
   // 5. 忽快忽慢
   if (r.onTime < 0.8) {
     const off = top(count(ok.filter((n) => n.timing !== 'on'), (n) => n.measure));
-    return { kind: 'uneven', title: '音都對了，拍子還不太平均', how: '嘴巴跟著數「一、二、三、四」，手指跟著嘴巴走。', drill: off ? drill(off[0]) : undefined };
+    return { kind: 'uneven', title: J.uneven[0], how: J.uneven[1], drill: off ? drill(off[0]) : undefined };
   }
   if (r.extra > Math.max(1, r.notes.length * 0.1)) {
-    return { kind: 'extra', title: `多敲了 ${r.extra} 下`, how: '沒輪到的手指放鬆不動，只動要彈的那一根。' };
+    return { kind: 'extra', title: J.extra[0](r.extra), how: J.extra[1] };
   }
   if (bars < 0) return null;
-  return { kind: 'pass', title: '這個速度你已經彈穩了', how: `下一次把速度加到每分鐘 ${r.bpm + 8} 拍，或換下一課。`, faster: r.bpm + 8 };
+  return { kind: 'pass', title: J.pass[0], how: J.pass[1](r.bpm + 8), faster: r.bpm + 8 };
 }

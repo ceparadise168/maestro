@@ -66,6 +66,17 @@ legend { font: 900 var(--fs-h3)/1.4 var(--display); padding: 0; margin-bottom: v
 .top nav { display: flex; gap: var(--s5); margin-left: auto; }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 900; }
 .top nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.lang-menu { position: relative; z-index: 20; }
+.lang-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 900; cursor: pointer; list-style: none; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary::after { content: ""; border: 6px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+.lang-menu > div { position: absolute; right: 0; top: 100%; min-width: 168px; padding: var(--s2); display: grid; background: var(--white); color: var(--plum); border-radius: var(--r-block); box-shadow: var(--clay); }
+.lang-menu a { min-height: 44px; display: flex; align-items: center; padding: 0 var(--s3); border-radius: var(--r-key); color: inherit; font-weight: 900; text-decoration: none; white-space: nowrap; }
+.lang-menu a:hover { background: var(--cream-2); } .lang-menu a[aria-current] { background: var(--grape-2); }
+.lang-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s4); padding: var(--s1) var(--s4); background: var(--plum); color: var(--cream); font-size: var(--fs-small); }
+.lang-hint :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; color: inherit; }
+.lang-hint :focus-visible { outline-color: var(--f3); }
+.langs a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; } .langs a[aria-current] { font-weight: 900; text-decoration: none; }
 .foot { background: var(--plum); color: var(--cream); padding: var(--s7) var(--s5) calc(var(--s7) + env(safe-area-inset-bottom)); }
 .foot > * { max-width: var(--page); margin: 0 auto; }
 .foot > * + * { margin-top: var(--s4); }
@@ -78,5 +89,8 @@ legend { font: 900 var(--fs-h3)/1.4 var(--display); padding: 0; margin-bottom: v
 
 @media (max-width: 480px) {
   .top { padding: var(--s2) var(--s4) 0; }
-  .top nav { order: 3; width: 100%; margin: 0; gap: var(--s5); }
+  .top nav { order: 3; width: 100%; margin: 0; gap: 0 var(--s4); flex-wrap: wrap; }
+  .top:has(.site) { display: grid; grid-template-columns: 1fr auto; column-gap: var(--s2); }
+  .top .lang-menu { justify-self: end; }
+  .top .site { order: 4; padding: 5px 12px 8px; }
 }

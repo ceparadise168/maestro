@@ -122,7 +122,8 @@ describe('作業與回報連結', () => {
   });
   it('壞掉的網址回 null', () => {
     expect(decodeHomework('abc')).toBe(null); expect(decodeHomework('')).toBe(null);
-    expect(decodeHomework(encodeHomework({ title: 'x', R: '9 9', hands: 'R', bpm: 60 }))).toBe(null);
+    for (const v of [1, 2, 3]) expect(decodeHomework(Buffer.from(JSON.stringify({ v, t: 'x', r: v === 3 ? '1 2' : '9 9', h: 'R', b: 60 })).toString('base64url')), `v${v}`).toBe(null);
+    expect(() => encodeHomework({ title: 'x', R: '9 9', hands: 'R', bpm: 60 })).toThrow();
   });
   it('官網連結的錨點放在參數後面', () => { expect(musicbox('/#tuition', 'x')).toBe('https://musicboxpiano.com/?utm_source=maestro&utm_medium=referral&utm_campaign=x#tuition'); });
 });

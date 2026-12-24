@@ -22,7 +22,9 @@
 
   /* 字 */
   --display: "Chiron GoRound TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --heading: var(--display); --heading-weight: 900;
   --fs-hero: clamp(40px, 11.2vw, 76px);
+  --fs-hero-wide: clamp(52px, 4.8vw, 66px);  /* 桌機兩欄，標題不換行 */
   --fs-h1: clamp(28px, 7vw, 40px);
   --fs-h2: clamp(26px, 6vw, 38px);
   --fs-h3: 20px;
@@ -50,3 +52,8 @@
   --stop: steps(3, end);
   --t: 240ms;
 }
+
+/* 每種語言的字：字形不同（日文不能用中文字形），但都是圓潤的粗體 */
+:root:lang(en), :root:lang(es), :root:lang(de), :root:lang(fr) { --display: "Nunito", system-ui, sans-serif; }
+:root:lang(ja) { --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; --fs-hero: clamp(32px, 9vw, 60px); --fs-hero-wide: clamp(38px, 3.75vw, 50px); }
+:root:lang(ko) { --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --heading: "Bagel Fat One", var(--display); --heading-weight: 400; }

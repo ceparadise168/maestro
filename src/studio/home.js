@@ -1,7 +1,8 @@
 /** home.js — 首頁的互動：不必開鏡頭的試彈、今天的練習、課程列表。 */
+import { L } from '../i18n/index.js';
 import { h, mount } from './dom.js';
-import { LESSONS, EXTRA_SONGS, findLesson } from './content.js';
-import { buildScore, midiFor, solfegeOf } from './theory.js';
+import { LESSONS, extraSongs, findLesson } from './content.js';
+import { buildScore, midiFor, noteName } from './theory.js';
 import { PIECES } from './content.js';
 import { KEYMAP } from './stage.js';
 import { load, dayKey, practiceDays } from './store.js';
@@ -27,8 +28,8 @@ export function createTryout(root, piano, stage = () => null) {
     stage()?.want(want);
   };
   const sing = (f) => { piano.play(midiFor('R', f)); stage()?.sing(f); };
-  const done = () => { line.textContent = '這就是貝多芬的〈歡樂頌〉。換你的手指上場。'; };
-  const stopAuto = () => { timers.forEach(clearTimeout); timers = []; auto.textContent = '聽牠們唱'; };
+  const done = () => { line.textContent = L.home.done; };
+  const stopAuto = () => { timers.forEach(clearTimeout); timers = []; auto.textContent = L.home.listen; };
   function hit(f) {
     piano.unlock();
     if (timers.length) { stopAuto(); i = 0; }
@@ -36,16 +37,16 @@ export function createTryout(root, piano, stage = () => null) {
     sing(f);
     const right = steps[i].notes[0].finger === f;
     if (right) i++;
-    const name = solfegeOf(midiFor('R', f));
+    const name = noteName(midiFor('R', f));
     if (i === steps.length) done();
-    else line.textContent = right ? `${name}！再 ${steps.length - i} 下` : `這是 ${name}。找正在搖的那一隻`;
+    else line.textContent = right ? L.home.right(name, steps.length - i) : L.home.wrong(name);
     paint();
   }
   auto.addEventListener('click', async () => {
     if (timers.length) { stopAuto(); i = 0; paint(); return; }
-    auto.textContent = '停';
+    auto.textContent = L.home.stop;
     i = 0;
-    line.textContent = '一隻小怪，就是你的一根手指。';
+    line.textContent = L.home.auto;
     timers = [0];
     paint();
     await piano.unlock();
@@ -83,22 +84,22 @@ export function renderToday(root) {
   root.hidden = false;
   root.parentElement.prepend(root); // 回來練琴的人，第一眼就看到今天要練什麼
   mount(root, h('div', { class: 'in' },
-    h('h2', {}, '今天的練習'),
-    h('p', { class: 'note' }, `練過 ${practiceDays(s)} 天${min ? `，今天已經練了 ${min} 分鐘` : ''}。每天十分鐘，比週末一次練一小時有用。`),
+    h('h2', {}, L.home.today),
+    h('p', { class: 'note' }, L.home.days(practiceDays(s), min)),
     h('ol', { class: 'plan' }, plan.map((p) => {
       const l = findLesson(p.id);
-      return h('li', { class: p.done ? 'done' : '' }, h('a', { href: planHref(p) }, h('span', { class: 'plan-k' }, p.label), h('span', { class: 'plan-t' }, l.title, p.bar != null && `，第 ${p.bar + 1} 小節`), h('span', { class: 'note' }, p.done ? '練過了' : `約 ${p.min} 分鐘`)));
+      return h('li', { class: p.done ? 'done' : '' }, h('a', { href: planHref(p) }, h('span', { class: 'plan-k' }, L.plan[p.label]), h('span', { class: 'plan-t' }, l.title, p.bar != null && L.home.bar(p.bar + 1)), h('span', { class: 'note' }, p.done ? L.home.did : L.home.about(p.min))));
     })),
-    first && h('p', {}, h('a', { class: 'cta', href: planHref(first) }, '開始今天的練習'))));
+    first && h('p', {}, h('a', { class: 'cta', href: planHref(first) }, L.home.start))));
 }
 
 export function renderLessons(root) {
   const s = load();
   const item = (l, n) => h('li', {}, h('a', { href: `#/l/${l.id}` },
-    h('span', { class: `chip num${s.passed[l.id] ? ' done' : ''}`, 'aria-hidden': 'true' }, s.passed[l.id] ? '✓' : n),
-    h('span', {}, h('b', {}, l.title), h('span', { class: 'note' }, s.best[l.id] ? `最快彈穩：${s.best[l.id].bpm}` : { R: '右手', L: '左手', both: '雙手' }[l.hands]))));
+    h('span', { class: `chip num${s.passed[l.id] ? ' done' : ''}`, 'aria-hidden': 'true' }, s.passed[l.id] ? L.done : n),
+    h('span', {}, h('b', {}, l.title), h('span', { class: 'note' }, s.best[l.id] ? L.home.best(s.best[l.id].bpm) : L.hands[l.hands]))));
   const stages = [...new Set(LESSONS.map((l) => l.stage))];
   mount(root,
-    stages.map((st) => h('div', { class: 'stage-group' }, h('h3', {}, st), h('ol', { class: 'lessons' }, LESSONS.filter((l) => l.stage === st).map((l) => item(l, String(LESSONS.indexOf(l) + 1)))))),
-    h('div', { class: 'stage-group' }, h('h3', {}, '想彈就彈'), h('ul', { class: 'lessons' }, EXTRA_SONGS.map((l) => item(l, '♪')))));
+    stages.map((st) => h('div', { class: 'stage-group' }, h('h3', {}, L.stages[st]), h('ol', { class: 'lessons' }, LESSONS.filter((l) => l.stage === st).map((l) => item(l, String(LESSONS.indexOf(l) + 1)))))),
+    h('div', { class: 'stage-group' }, h('h3', {}, L.home.free), h('ul', { class: 'lessons' }, extraSongs().map((l) => item(l, '♪')))));
 }
