@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { cpSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { writeSongs } from './tools/songs.mjs';
 
 /** MediaPipe 的 wasm 自己托管,不靠 CDN(公司 / 學校網路常擋 CDN)。 */
 function mediapipeWasm() {
@@ -26,7 +27,7 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     rollupOptions: {
-      input: { home: 'index.html', teacher: 'teacher/index.html', guide: 'no-piano/index.html', design: 'design/index.html', air: 'air/index.html' },
+      input: { home: 'index.html', teacher: 'teacher/index.html', guide: 'no-piano/index.html', design: 'design/index.html', ...(testing ? {} : writeSongs()) },
     },
   },
   test: { environment: 'node', include: ['test/**/*.test.js'] },

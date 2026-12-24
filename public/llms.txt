@@ -3,6 +3,7 @@
 
 - 首頁與課程：https://maestro.musicboxpiano.com/
 - 沒有鋼琴怎麼練琴：https://maestro.musicboxpiano.com/no-piano/
+- 初學者簡單鋼琴譜（五線譜、簡譜、指法）：https://maestro.musicboxpiano.com/songs/
 - 給鋼琴老師的作業工具：https://maestro.musicboxpiano.com/teacher/
 - 音樂盒官方網站與完整知識庫：https://musicboxpiano.com/llms.txt
 
