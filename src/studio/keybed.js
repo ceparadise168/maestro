@@ -32,6 +32,21 @@ export function fitKeybed(lm) {
   return { x: cx, y: cy, ux, uy, vx, vy, e0: edges[0], e1: edges[1], e2: edges[2], e3: edges[3], e4: edges[4], e5: edges[5], near: Math.min(...depth) - S * 0.35, far: Math.max(...depth) + S * 0.3, size: S };
 }
 
+/**
+ * 還沒看到手的時候，琴鍵先擺在畫面中下方等著。
+ * 這樣一打開鏡頭就有琴鍵，也看得出手該放哪裡。
+ */
+export function restKeybed(W, H, hand, view, both = false) {
+  const front = view !== 'user';
+  const right = hand === 'R';
+  const w = W * (both ? 0.4 : 0.56);
+  // 影像未鏡像：對面拍時，右手在影像左邊、大拇指朝右
+  const x = both ? W * (right === front ? 0.26 : 0.74) : W / 2;
+  const ux = right === front ? -1 : 1;
+  const e = [0, 1, 2, 3, 4, 5].map((i) => (i / 5 - 0.5) * w);
+  return { x, y: H * 0.66, ux, uy: 0, vx: 0, vy: front ? 1 : -1, e0: e[0], e1: e[1], e2: e[2], e3: e[3], e4: e[4], e5: e[5], near: -H * 0.2, far: H * 0.2, size: w * 0.4 };
+}
+
 const mix = (a, b, k) => {
   const o = {};
   for (const key of Object.keys(b)) o[key] = a[key] + (b[key] - a[key]) * k;
@@ -59,6 +74,13 @@ export function createKeybedAnchor() {
     },
     reset() { cur = target = lastRaw = null; },
   };
+}
+
+/** 白鍵上靠指尖側的一點，給還沒套到手指上的小怪站。 */
+export function keySpot(bed, finger) {
+  const a = (bed[`e${finger - 1}`] + bed[`e${finger}`]) / 2;
+  const v = bed.near + (bed.far - bed.near) * 0.7;
+  return { x: bed.x + bed.ux * a + bed.vx * v, y: bed.y + bed.uy * a + bed.vy * v };
 }
 
 /** 白鍵與黑鍵的四邊形。view = front 時，離鏡頭近的那端（指尖側）畫大一點。 */

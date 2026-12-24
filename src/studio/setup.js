@@ -43,7 +43,7 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
 
   function place(k) {
     const hand = want[k];
-    stage.configure({ hands: hand });
+    stage.configure({ hands: hand, strict: want.length > 1 });
     stage.setTargets([]);
     let okSince = 0;
     let msg = '';
@@ -51,16 +51,16 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
     const label = h('strong', {});
     mount(bar, h('div', {}, label), h('div', { class: 'row' }, switchBtn, later('改用觸控或鍵盤', useKeys)));
     const say = (t) => { if (t !== msg) { msg = t; label.textContent = t; } };
-    say(`把${HAND_NAMES[hand]}放到桌上，指尖朝向鏡頭`);
+    say(`把${HAND_NAMES[hand]}放到桌上，對準畫面裡的琴鍵`);
     bindHands((f) => {
       const lm = f.hands[hand];
       const other = f.hands[hand === 'R' ? 'L' : 'R'];
-      if (!lm) { okSince = 0; say(other ? `看到你的${HAND_NAMES[hand === 'R' ? 'L' : 'R']}了，這裡要用${HAND_NAMES[hand]}` : `把${HAND_NAMES[hand]}放到桌上，指尖朝向鏡頭`); return; }
+      if (!lm) { okSince = 0; say(other ? `看到你的${HAND_NAMES[hand === 'R' ? 'L' : 'R']}了，這裡要用${HAND_NAMES[hand]}` : `還沒看到你的手。把${HAND_NAMES[hand]}放到桌上，對準畫面裡的琴鍵`); return; }
       const inside = [4, 8, 12, 16, 20].every((i) => lm[i].x > 6 && lm[i].x < f.width - 6 && lm[i].y > 6 && lm[i].y < f.height - 6);
       if (!inside) { okSince = 0; say('有手指跑出畫面了，往中間移一點'); return; }
       if (f.sizes[hand] < f.width * 0.075) { okSince = 0; say('手有點遠，靠近鏡頭一些'); return; }
       if (!okSince) okSince = f.t;
-      say(`看到你的${HAND_NAMES[hand]}了，停一下，琴鍵馬上出現`);
+      say(`看到你的手了，停一下，琴鍵會移到手下面`);
       if (f.t - okSince > 900) { bindHands(null); taps(k); }
     });
   }
