@@ -87,7 +87,7 @@ ${main}
   <footer class="foot">
     <p><b>音樂盒鋼琴教育中心</b><br />彰化市西勢街 178 號（忠孝國小旁）・0911-025-519</p>
     <p class="row"><a class="link" href="${utm('', 'footer')}">官方網站</a><a class="link" href="${utm('articles/', 'footer')}">教學專欄</a><a class="link" href="https://line.me/R/ti/p/%40065uqtlu">LINE</a><a class="link" href="/songs/">簡單鋼琴譜</a></p>
-    <p class="note">鏡頭影像只在你的裝置上處理，不上傳、不錄影。鋼琴取樣：Salamander Grand Piano(Alexander Holm,CC BY 3.0)。</p>
+    <p class="note">鏡頭影像只在你的裝置上處理，不上傳、不錄影。我們用 Google Analytics 統計瀏覽和練習次數，不含影像、作業和回報的內容。鋼琴取樣：Salamander Grand Piano(Alexander Holm,CC BY 3.0)。</p>
   </footer>
 <script type="module" src="${script}"></script>
 </body>

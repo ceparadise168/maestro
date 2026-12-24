@@ -4,6 +4,9 @@ import { findLesson, resolvePiece } from '../studio/content.js';
 import { buildScore } from '../studio/theory.js';
 import { createStaff } from '../studio/staff.js';
 import { createPiano } from '../studio/piano.js';
+import { startStats, track } from '../studio/stats.js';
+
+startStats();
 
 // 沒有 JS 也看得到完整的譜；這裡只加上「聽一次」和跟著走的游標。
 const box = document.querySelector('[data-song]');
@@ -28,6 +31,7 @@ btn.addEventListener('click', async () => {
   if (btn.textContent !== '聽一次') return stop();
   const mine = ++run;
   btn.textContent = '停止';
+  track('song_listen', box.dataset.song);
   await piano.unlock();
   if (mine !== run) return;
   const shown = [...box.children].find((el) => el.offsetParent);

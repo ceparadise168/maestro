@@ -16,7 +16,8 @@
 | `/teacher/` | 老師出作業（內建曲目或簡譜），用連結傳給學生 |
 | `/no-piano/` | 文章：沒有鋼琴怎麼練琴 |
 | `/songs/`、`/songs/<曲名>/` | 每首曲子的五線譜、簡譜與指法。建置時由 `tools/songs.mjs` 產生，文案在 `src/studio/songPages.js` |
-| `/air/` | 舊版的隔空和弦玩具，程式在 `src/air/` |
+
+流量統計在 `src/studio/stats.js`（GA4，和官網同一個資源）。`/teacher/`、作業和回報不統計，因為網址裡有學生小名。
 
 沒有後端。作業與回報編在網址 `#` 後面，練習紀錄存在 localStorage，影像不離開裝置。
 
