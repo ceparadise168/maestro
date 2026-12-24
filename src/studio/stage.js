@@ -2,27 +2,28 @@
  * stage.js — 練習舞台：鏡頭畫面、套在指尖上的小怪，以及一排平面琴鍵（鏡頭模式時縮成一條，對照哪根手指是哪個音）。
  * 對外只送出一種事件：哪隻手、哪根手指、什麼時候。
  */
+import { L } from '../i18n/index.js';
 import { h, mount, creature } from './dom.js';
 import { COLOR, FINGER_COLORS } from '../design/tokens.js';
 import { createCamera } from './camera.js';
 import { createTapDetector, palmSize } from './tapDetector.js';
 import { assignHands, handShape } from './handModel.js';
-import { midiFor, solfegeOf, HAND_NAMES } from './theory.js';
+import { midiFor, noteName, handName } from './theory.js';
 
 const TIPS = [4, 8, 12, 16, 20];
-const FONT = '"Chiron GoRound TC", "PingFang TC", system-ui, sans-serif';
 
 /** 電腦鍵盤：左右手就定位的自然位置。 */
 export const KEYMAP = { KeyA: ['L', 5], KeyS: ['L', 4], KeyD: ['L', 3], KeyF: ['L', 2], KeyV: ['L', 1], KeyN: ['R', 1], KeyJ: ['R', 2], KeyK: ['R', 3], KeyL: ['R', 4], Semicolon: ['R', 5] };
 export const KEYCAP = { L5: 'A', L4: 'S', L3: 'D', L2: 'F', L1: 'V', R1: 'N', R2: 'J', R3: 'K', R4: 'L', R5: ';' };
 
 export function createStage({ onTap, onHands }) {
-  const canvas = h('canvas', { class: 'cam', 'aria-label': '鏡頭畫面' });
+  const canvas = h('canvas', { class: 'cam', 'aria-label': L.stage.cam });
   const camMsg = h('p', { class: 'cam-msg', 'aria-live': 'polite', hidden: true });
   const camBox = h('div', { class: 'cam-box', hidden: true }, canvas, camMsg);
   const keys = h('div', { class: 'keys' });
   const el = h('div', { class: 'stage' }, camBox, keys);
   const ctx = canvas.getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily;
 
   const state = { position: 'C', hands: 'R', targets: [], hints: 'full', reveal: true, source: 'keys' };
   const detector = createTapDetector();
@@ -61,7 +62,7 @@ export function createStage({ onTap, onHands }) {
     last = { ...f, hands };
     onHands?.({ hands, worlds, width: f.width, height: f.height, view, t: f.t, sizes: Object.fromEntries(Object.entries(hands).map(([k, v]) => [k, palmSize(v)])), shape: Object.fromEntries(Object.entries(worlds).map(([k, v]) => [k, handShape(v)])) });
     for (const tap of taps) if (shown().includes(tap.hand)) emit(tap.hand, tap.finger, tap.t, 'camera', { strength: tap.strength, drop: tap.drop });
-    if (f.slow !== slow) { slow = f.slow; api.say(slow ? '這台裝置處理得比較慢。手指抬久一點再放下，會比較準。' : ''); }
+    if (f.slow !== slow) { slow = f.slow; api.say(slow ? L.stage.slow : ''); }
     draw();
   });
 
@@ -117,14 +118,14 @@ export function createStage({ onTap, onHands }) {
   const keyEls = new Map();
   function renderKeys() {
     keyEls.clear();
-    mount(keys, shown().map((hand) => h('div', { class: `kb kb-${hand}`, role: 'group', 'aria-label': `${HAND_NAMES[hand]}琴鍵` },
+    mount(keys, shown().map((hand) => h('div', { class: `kb kb-${hand}`, role: 'group', 'aria-label': L.stage.keys(handName(hand)) },
       (hand === 'R' ? [1, 2, 3, 4, 5] : [5, 4, 3, 2, 1]).map((f) => {
         const midi = midiFor(hand, f, state.position);
-        const b = h('button', { type: 'button', class: 'key', 'data-f': f, 'aria-label': `${HAND_NAMES[hand]} ${f} 指 ${solfegeOf(midi)}`, onpointerdown: (e) => { e.preventDefault(); emit(hand, f, e.timeStamp || performance.now(), 'touch'); }, onclick: (e) => { if (e.detail === 0) emit(hand, f, performance.now(), 'touch'); } },
+        const b = h('button', { type: 'button', class: 'key', 'data-f': f, 'aria-label': L.stage.key(handName(hand), f, noteName(midi)), onpointerdown: (e) => { e.preventDefault(); emit(hand, f, e.timeStamp || performance.now(), 'touch'); }, onclick: (e) => { if (e.detail === 0) emit(hand, f, performance.now(), 'touch'); } },
           creature(f, { flip: hand === 'L' }), creature(f, { sing: true, flip: hand === 'L' }),
           h('span', { class: 'chip' }, String(f)),
-          h('span', { class: 'key-name' }, state.hints === 'full' ? solfegeOf(midi) : ''),
-          h('kbd', {}, KEYCAP[`${hand}${f}`]));
+          h('span', { class: 'key-name' }, state.hints === 'full' ? noteName(midi) : ''),
+          h('kbd', {}, L.keycap[`${hand}${f}`] || KEYCAP[`${hand}${f}`]));
         keyEls.set(`${hand}${f}`, b);
         return b;
       }))));
@@ -187,11 +188,11 @@ export function createStage({ onTap, onHands }) {
     },
     /** 真的電子琴：用 MIDI 接上，琴鍵對應到目前位置的五個音。 */
     async useMidi() {
-      if (!navigator.requestMIDIAccess) throw new Error('這個瀏覽器不支援 MIDI。請用電腦版 Chrome 或 Edge。');
+      if (!navigator.requestMIDIAccess) throw new Error(L.stage.midiNo);
       let access;
-      try { access = await navigator.requestMIDIAccess(); } catch { throw new Error('沒有拿到 MIDI 權限。'); }
+      try { access = await navigator.requestMIDIAccess(); } catch { throw new Error(L.stage.midiDenied); }
       const inputs = [...access.inputs.values()];
-      if (!inputs.length) throw new Error('沒有找到電子琴。請先用 USB 接上並打開電源。');
+      if (!inputs.length) throw new Error(L.stage.midiNone);
       midiOff?.();
       const on = (e) => {
         const [st, note, vel] = e.data;

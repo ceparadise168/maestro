@@ -5,7 +5,10 @@ body { margin: 0; background: var(--cream); color: var(--plum); font: 500 var(--
 h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 [hidden] { display: none !important; }
-h1, h2, h3 { font-weight: 900; line-height: 1.25; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--heading); font-weight: var(--heading-weight); line-height: 1.25; text-wrap: balance; }
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(ja) :is(h1, h2, h3, .cta, .btn, .step) { word-break: auto-phrase; text-wrap: balance; overflow-wrap: anywhere; }
+:lang(de) :is(h1, h2, h3, p, li, dt) { hyphens: auto; overflow-wrap: break-word; hyphenate-limit-chars: 12 5 5; }
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); line-height: 1.4; }

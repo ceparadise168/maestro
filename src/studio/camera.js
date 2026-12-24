@@ -1,13 +1,11 @@
 /**
  * camera.js — 鏡頭 + 手部偵測(MediaPipe Hand Landmarker)。影像只在這台裝置上處理。
  */
+import { L } from '../i18n/index.js';
+
 export class CamError extends Error {}
 
-const FRIENDLY = {
-  NotAllowedError: '鏡頭權限沒有打開。請在網址列旁的圖示允許使用鏡頭，再試一次。',
-  NotFoundError: '這台裝置找不到鏡頭。可以改用手機打開，或先用鍵盤、觸控練習。',
-  NotReadableError: '鏡頭正被其他程式使用（例如視訊會議）。請先關掉它，再試一次。',
-};
+const FRIENDLY = { NotAllowedError: 'denied', NotFoundError: 'none', NotReadableError: 'busy' };
 
 const make = async (delegate) => {
   const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
@@ -66,7 +64,7 @@ export function createCamera(onFrame) {
   let session = 0; // 開啟途中若被關掉，用它認出過期的那一次
 
   async function open(mine) {
-    if (!navigator.mediaDevices?.getUserMedia) throw new CamError('這個瀏覽器不支援鏡頭。LINE、FB 裡的瀏覽器常常不行，請改用 Safari 或 Chrome 開啟。');
+    if (!navigator.mediaDevices?.getUserMedia) throw new CamError(L.cam.unsupported);
     let got;
     try {
       got = await navigator.mediaDevices.getUserMedia({
@@ -74,7 +72,7 @@ export function createCamera(onFrame) {
         video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 }, ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }) },
       });
     } catch (e) {
-      throw new CamError(FRIENDLY[e.name] || `鏡頭打不開（${e.name}）。請重新整理再試一次。`);
+      throw new CamError(L.cam[FRIENDLY[e.name]] || L.cam.other(e.name));
     }
     // 等權限的時候使用者可能已經離開，鏡頭要立刻關掉
     if (mine !== session) { got.getTracks().forEach((t) => t.stop()); return; }
@@ -88,7 +86,7 @@ export function createCamera(onFrame) {
     const mine = ++session;
     await open(mine);
     if (mine !== session) return;
-    try { await loadLandmarker(); } catch { stop(); throw new CamError('手部辨識模型載入失敗，可能是網路不穩。請再試一次。'); }
+    try { await loadLandmarker(); } catch { stop(); throw new CamError(L.cam.model); }
     if (mine !== session) return;
     running = true;
     const tune = createTuner();

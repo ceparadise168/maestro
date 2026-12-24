@@ -2,17 +2,16 @@
  * setup.js — 第一次開鏡頭：擺位 → 認出手 → 五根手指各敲一下。
  * 敲的那五下同時就是校正（記下每根手指實際抬多高），也是使用者聽到的第一段旋律。
  */
+import { L } from '../i18n/index.js';
 import { h, mount } from './dom.js';
-import { FINGER_NAMES, HAND_NAMES, midiFor, solfegeOf } from './theory.js';
+import { fingerName, handName, midiFor, noteName } from './theory.js';
 import { load, save } from './store.js';
 
-export const placementArt = () => h('ul', { class: 'place' },
-  h('li', {}, h('b', {}, '筆電'), '手舉到螢幕前，手心朝下，像彈琴一樣。想放在桌上也可以，把螢幕往前壓，讓鏡頭看到桌面。'),
-  h('li', {}, h('b', {}, '手機 / 平板'), '靠在杯子或書上，前鏡頭朝著你，離手大約一個前臂遠。'),
-  h('li', {}, h('b', {}, '光線'), '手上要有光，背後不要有大窗戶。'));
+export const placementArt = () => h('ul', { class: 'place' }, L.setup.place.map(([k, v]) => h('li', {}, h('b', {}, k), v)));
 
 /** 開鏡頭並完成某隻手的校正。回傳 Promise<boolean>,false = 使用者改用觸控 / 鍵盤。 */
 export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, bindHands }) {
+  const T = L.setup;
   const want = hands === 'both' ? ['R', 'L'] : [hands];
   const bar = h('div', { class: 'setup-bar', 'aria-live': 'polite' });
   let closed = false;
@@ -22,18 +21,18 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
 
   function ask(error) {
     mount(root, h('div', { class: 'panel' },
-      h('h2', {}, '把手放到鏡頭前'),
+      h('h2', {}, T.title),
       placementArt(),
       error && h('p', { class: 'warn', role: 'alert' }, error),
       h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'cta', onclick: open }, error ? '再試一次' : '打開鏡頭'),
-        h('button', { type: 'button', class: 'btn', onclick: useKeys }, '先用觸控或鍵盤')),
-      h('p', { class: 'note' }, '影像只在你的裝置上處理，不會上傳，也不會錄影。')));
+        h('button', { type: 'button', class: 'cta', onclick: open }, error ? T.retry : T.open),
+        h('button', { type: 'button', class: 'btn', onclick: useKeys }, T.keys)),
+      h('p', { class: 'note' }, T.privacy)));
   }
 
   async function open() {
     piano.unlock();
-    mount(root, h('div', { class: 'panel' }, h('h2', {}, '準備中…'), h('p', {}, '第一次要下載手部辨識模型（約 20 MB），之後就快了。')));
+    mount(root, h('div', { class: 'panel' }, h('h2', {}, T.prep), h('p', {}, T.loading)));
     try { await stage.useCamera(); } catch (e) { if (!closed) ask(e.message); return; }
     if (closed) return;
     mount(root, stage.el);
@@ -47,20 +46,20 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
     stage.setTargets([]);
     let okSince = 0;
     let msg = '';
-    const switchBtn = later('換另一顆鏡頭', () => stage.camera.next().catch(() => {}));
+    const switchBtn = later(T.nextCam, () => stage.camera.next().catch(() => {}));
     const label = h('strong', {});
-    mount(bar, h('div', {}, label), h('div', { class: 'row' }, switchBtn, later('改用觸控或鍵盤', useKeys)));
+    mount(bar, h('div', {}, label), h('div', { class: 'row' }, switchBtn, later(T.toKeys, useKeys)));
     const say = (t) => { if (t !== msg) { msg = t; label.textContent = t; } };
-    say(`把${HAND_NAMES[hand]}舉到鏡頭前，五根手指都要看得到`);
+    say(T.show(handName(hand)));
     bindHands((f) => {
       const lm = f.hands[hand];
       const other = f.hands[hand === 'R' ? 'L' : 'R'];
-      if (!lm) { okSince = 0; say(other ? `看到你的${HAND_NAMES[hand === 'R' ? 'L' : 'R']}了，這裡要用${HAND_NAMES[hand]}` : `還沒看到你的手。把${HAND_NAMES[hand]}舉到鏡頭前，五根手指都要看得到`); return; }
+      if (!lm) { okSince = 0; say(other ? T.otherHand(handName(hand === 'R' ? 'L' : 'R'), handName(hand)) : T.noHand(handName(hand))); return; }
       const inside = [4, 8, 12, 16, 20].every((i) => lm[i].x > 6 && lm[i].x < f.width - 6 && lm[i].y > 6 && lm[i].y < f.height - 6);
-      if (!inside) { okSince = 0; say('有手指跑出畫面了，往中間移一點'); return; }
-      if (f.sizes[hand] < f.width * 0.075) { okSince = 0; say('手有點遠，靠近鏡頭一些'); return; }
+      if (!inside) { okSince = 0; say(T.outside); return; }
+      if (f.sizes[hand] < f.width * 0.075) { okSince = 0; say(T.far); return; }
       if (!okSince) okSince = f.t;
-      say(`看到你的手了，停一下`);
+      say(T.hold);
       if (f.t - okSince > 900) { bindHands(null); taps(k); }
     });
   }
@@ -74,13 +73,13 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
     const label = h('strong', {});
     const sub = h('span', { class: 'note' });
     const dots = h('div', { class: 'dots' });
-    const skip = later('這根一直沒反應，先跳過', () => next(null));
-    mount(bar, h('div', {}, label, sub), dots, h('div', { class: 'row' }, skip, later('改用觸控或鍵盤', useKeys)));
+    const skip = later(T.skip, () => next(null));
+    mount(bar, h('div', {}, label, sub), dots, h('div', { class: 'row' }, skip, later(T.toKeys, useKeys)));
     stage.detector.setThresholds(hand, [0.2, 0.2, 0.2, 0.2, 0.2]); // 校正時放寬，量得到小幅度
 
     const show = () => {
-      label.textContent = `用${FINGER_NAMES[f]}（${f} 指）往下按一下`;
-      sub.textContent = f === 4 ? '無名指比較不聽話，慢慢來。' : '先抬高一點，再放下。';
+      label.textContent = T.tap(f, fingerName(f));
+      sub.textContent = f === 4 ? T.ring : T.lift;
       stage.setTargets([{ hand, finger: f }]);
       mount(dots, [1, 2, 3, 4, 5].map((i) => h('i', { class: i < f ? 'on' : i === f ? 'now' : '' }, String(i))));
       skip.hidden = true;
@@ -108,7 +107,7 @@ export function runSetup({ root, stage, piano, hands, onDone, onKeys, bindTap, b
       } else {
         stage.flash(hand, tap.finger, false);
         misses++;
-        sub.textContent = misses > 2 ? '其他手指放鬆不動，只動這一根。' : `我看到的是${FINGER_NAMES[tap.finger]}（${solfegeOf(midiFor(hand, tap.finger))}），再試一次。`;
+        sub.textContent = misses > 2 ? T.relax : T.saw(fingerName(tap.finger), noteName(midiFor(hand, tap.finger)));
         if (misses > 3) skip.hidden = false;
       }
     });

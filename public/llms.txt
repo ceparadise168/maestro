@@ -7,5 +7,13 @@
 - 給鋼琴老師的作業工具：https://maestro.musicboxpiano.com/teacher/
 - 音樂盒官方網站與完整知識庫：https://musicboxpiano.com/llms.txt
 
+其他語言（內容依當地習慣改寫）：
+- English: https://maestro.musicboxpiano.com/en/
+- 日本語: https://maestro.musicboxpiano.com/ja/
+- 한국어: https://maestro.musicboxpiano.com/ko/
+- Español: https://maestro.musicboxpiano.com/es/
+- Deutsch: https://maestro.musicboxpiano.com/de/
+- Français: https://maestro.musicboxpiano.com/fr/
+
 運作方式：一根手指對應一個琴鍵（五指位置），手舉在鏡頭前或放在桌上，鏡頭判斷哪根手指按下。影像只在使用者裝置上處理。
 限制：練不到力度、觸鍵與踏板；目前只支援五指位置內、不用黑鍵的旋律。

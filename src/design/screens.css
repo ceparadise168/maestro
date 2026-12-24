@@ -11,6 +11,7 @@
 .hero { display: grid; max-width: calc(var(--page) + 48px); margin: 0 auto; padding: var(--s3) var(--s4) var(--s6); }
 .hero h1 { font-size: var(--fs-hero); line-height: 1.12; text-align: center; }
 .hero-text { display: grid; gap: var(--s4); justify-items: center; text-align: center; }
+.hero-text .row { justify-content: center; }
 .hero-text .note { max-width: 30em; }
 .stage3d { position: relative; aspect-ratio: 7 / 5; margin: 0 calc(-1 * var(--s4)); }
 .stage3d > img, .stage3d > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -34,8 +35,9 @@
 .plan .note { grid-column: 2; grid-row: 1 / span 2; }
 .plan .done a { box-shadow: var(--clay-down); }
 
-.cast { display: grid; grid-template-columns: repeat(5, 1fr); margin: var(--s5) calc(-1 * var(--s3)) 0; }
-.cast li { display: grid; justify-items: center; text-align: center; line-height: 1.4; }
+.cast { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: var(--s5) calc(-1 * var(--s3)) 0; }
+.cast li { display: grid; justify-items: center; align-content: start; text-align: center; line-height: 1.4; }
+.cast li > span:not(.chip) { max-width: 100%; hyphens: auto; hyphenate-limit-chars: 8 4 4; }
 .cast .mon { width: min(152%, 210px); max-width: none; margin-bottom: var(--s2); }
 .cast b { font-size: clamp(18px, 4vw, 24px); margin-top: var(--s2); }
 .cast .who { display: none; font-size: var(--fs-small); color: var(--plum-2); padding: 0 var(--s2); }
@@ -186,8 +188,9 @@ body[data-view="app"] { background: var(--cream); }
 @media (min-width: 960px) {
   .lessons { grid-template-columns: repeat(3, 1fr); }
   .hero { grid-template-columns: minmax(470px, 41%) 1fr; grid-template-areas: "h stage" "t stage"; column-gap: 0; row-gap: var(--s5); padding: 0 var(--s5) var(--s6); }
-  .hero h1 { grid-area: h; align-self: end; text-align: left; font-size: clamp(52px, 4.8vw, 66px); white-space: nowrap; }
+  .hero h1 { grid-area: h; align-self: end; text-align: left; font-size: var(--fs-hero-wide); white-space: nowrap; }
   .hero-text { grid-area: t; justify-items: start; text-align: left; align-self: start; }
+  .hero-text .row { justify-content: flex-start; }
   .hero-stage { grid-area: stage; }
   .stage3d { margin: 0 -72px 0 0; }
 }
@@ -204,6 +207,7 @@ body[data-view="app"] { background: var(--cream); }
 .song-staff .wide { display: none; }
 .jianpu { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3) 0; background: var(--white); border-radius: var(--r-block); padding: var(--s4); box-shadow: var(--thick); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .jianpu li { display: flex; justify-content: space-around; gap: var(--s1); padding: 0 var(--s2); border-right: 2px solid var(--plum); white-space: nowrap; }
+.jianpu.names { font-size: 17px; }
 .jianpu u { text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .narrow .songs { grid-template-columns: 1fr; }
 .song-index { display: grid; gap: var(--s5); }
