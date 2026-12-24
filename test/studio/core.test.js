@@ -85,6 +85,22 @@ describe('跟拍判斷', () => {
 
 describe('左右手判斷', () => {
   const R = handAt({ side: 'R', cx: 150 }); const L = handAt({ side: 'L', cx: 450 });
+  it('雙手：只有一手被判到時，兩手一起重彈不算錯', () => {
+    const w = createWaitSession(buildScore({ R: '1 2 3 4', L: '1 2 3 4' }, 'both'));
+    w.input('R', 1);
+    expect(w.input('R', 1).ok).toBe(true);
+    expect(w.input('L', 5).advanced).toBe(true); // 左手 C 位置的 Do 是小指
+    expect(w.mistakes).toEqual([]);
+  });
+  it('手舉在空中、指尖朝上時，靠模型標籤仍認得是在對面拍', () => {
+    const up = handAt({ side: 'R' }).map((p) => ({ x: p.x, y: 400 - p.y })); // 右手掌心朝鏡頭
+    const a = assignHands([up], null, null, ['R']);
+    expect(a.view).toBe('front'); expect(Object.keys(a.hands)).toEqual(['R']);
+    expect(assignHands([up], null, null, ['L']).view).toBe('user'); // 從自己這側拍左手手背
+  });
+  it('單手的課：畫面裡只有一隻手就當成要練的那隻', () => {
+    expect(Object.keys(assignHands([handAt({ side: 'L' })], 'front', 'R', ['L']).hands)).toEqual(['R']);
+  });
   it('鏡頭在對面', () => {
     const a = assignHands([L, R]);
     expect(a.view).toBe('front'); expect(a.hands.R).toBe(R); expect(a.hands.L).toBe(L);

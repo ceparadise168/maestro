@@ -19,6 +19,8 @@ export function createWaitSession(score) {
     expected: need,
     input(hand, finger) {
       if (i >= score.steps.length) return { ok: false, done: true };
+      // 雙手：一手已經對了、另一手沒被看到，使用者會兩手一起重彈，已經對的那手不算錯
+      if (pending.has(key(hand, finger))) return { ok: true, advanced: false, done: false };
       const step = score.steps[i];
       const hit = need().find((n) => n.hand === hand && n.finger === finger);
       if (!hit) {
@@ -115,10 +117,10 @@ export function judgeTempo(score, taps, { bpm, latency = 0, autoLatency = false 
 export const isPass = (r) => r.accuracy >= 0.9 && r.onTime >= 0.8 && r.extra <= Math.max(1, r.notes.length * 0.1);
 
 const FINGER_TIPS = {
-  1: '大拇指用側邊輕輕碰桌面，不要整根壓下去。',
-  2: '食指先抬高一點再放下，其他手指留在桌上。',
+  1: '大拇指用側邊輕輕按，不要整根壓下去。',
+  2: '食指先抬高一點再放下，其他手指不要動。',
   3: '中指抬起時，手腕保持不動。',
-  4: '無名指本來就最難單獨抬起來，每個人都一樣。其他四指輕放桌上，單獨抬無名指，慢慢做五下。',
+  4: '無名指本來就最難單獨抬起來，每個人都一樣。其他四指放鬆不動，單獨動無名指，慢慢做五下。',
   5: '小指容易整根躺平。讓它站在指尖上，手腕不要往外倒。',
 };
 
@@ -171,7 +173,7 @@ export function diagnose(r, score) {
     return { kind: 'uneven', title: '音都對了，拍子還不太平均', how: '嘴巴跟著數「一、二、三、四」，手指跟著嘴巴走。', drill: off ? drill(off[0]) : undefined };
   }
   if (r.extra > Math.max(1, r.notes.length * 0.1)) {
-    return { kind: 'extra', title: `多敲了 ${r.extra} 下`, how: '沒輪到的手指輕輕放在桌上休息，不要懸在半空中。' };
+    return { kind: 'extra', title: `多敲了 ${r.extra} 下`, how: '沒輪到的手指放鬆不動，只動要彈的那一根。' };
   }
   if (bars < 0) return null;
   return { kind: 'pass', title: '這個速度你已經彈穩了', how: `下一次把速度加到每分鐘 ${r.bpm + 8} 拍，或換下一課。`, faster: r.bpm + 8 };

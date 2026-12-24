@@ -20,6 +20,25 @@ function play(seq, { fps = 30, amp = 0.32, noise = 0.012, seed = 7, drift = 0, e
   }
   return out;
 }
+/** 在空中彈：手指往下按再彈回來，整隻手同時在飄、上下晃。 */
+function playInAir(seq, { fps = 30, amp = 0.32, seed = 1 } = {}) {
+  const det = createTapDetector();
+  const r = rng(seed);
+  const n = () => (r() + r() + r() - 1.5) * 1.5;
+  const dip = (d) => (d < -120 || d > 260 ? 0 : d < 0 ? Math.sin(((d + 120) / 120) * (Math.PI / 2)) : d < 50 ? 1 : 1 - (d - 50) / 210);
+  const out = [];
+  for (let t = 0; t < seq[seq.length - 1].t + 700; t += 1000 / fps) {
+    const pitch = 0.05 * Math.sin(t / 227 + seed);
+    const lifts = [pitch, pitch, pitch, pitch, pitch];
+    let bob = 0;
+    for (const s of seq) { const h = amp * (s.finger >= 4 ? 0.75 : 1) * dip(t - s.t); COUPLE[s.finger - 1].forEach((c, i) => { lifts[i] -= h * c; }); bob += h * 15; }
+    const nx = seq.find((s) => s.t > t - 60);
+    det.setExpected({ R: nx ? nx.finger : null });
+    const lm = handAt({ cx: 200 + 24 * Math.cos(t / 530), cy: 200 + 24 * Math.sin(t / 455 + seed) + bob, lifts });
+    out.push(...det.update({ R: lm.map((p) => ({ x: p.x + n(), y: p.y + n() })) }, t));
+  }
+  return out.map((x) => x.finger);
+}
 const melody = [3, 3, 4, 5, 5, 4, 3, 2, 1, 1, 2, 3, 3, 2, 2].map((finger, i) => ({ finger, t: 1200 + i * 600 }));
 
 describe('tapDetector', () => {
@@ -55,5 +74,11 @@ describe('tapDetector', () => {
       out.push(...det.update({ R: handAt({ lifts: COUPLE[2].map((c) => c * h) }) }, t));
     }
     expect(out.map((x) => x.finger)).toEqual([3]);
+  });
+  it('手懸在空中、整隻手在飄也判得對', () => {
+    for (const fps of [10, 15, 30]) for (let seed = 1; seed <= 4; seed++) expect(playInAir(melody, { fps, seed }), `${fps}fps #${seed}`).toEqual(melody.map((m) => m.finger));
+  });
+  it('手懸在空中飄、但沒有彈，不會誤觸', () => {
+    for (let seed = 1; seed <= 6; seed++) expect(playInAir(melody, { amp: 0, seed })).toEqual([]);
   });
 });

@@ -1,11 +1,11 @@
 # Maestro
 
-> 沒有鋼琴，也能在桌上練琴。用鏡頭看出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。
+> 沒有鋼琴，現在就能練琴。用鏡頭看出你用哪根手指、拍子準不準，彈完告訴你最該修的一個地方。
 > 由[音樂盒鋼琴教育中心](https://musicboxpiano.com/)製作：<https://maestro.musicboxpiano.com>
 
 ## 核心想法：一根手指就是一個琴鍵
 
-初學第一個月，手固定在「五指位置」不移動。所以鏡頭只需要回答「哪根手指敲了桌子」，不必猜指尖落在桌面的哪個座標（一般鏡頭看不準有沒有接觸）。
+初學第一個月，手固定在「五指位置」不移動。所以鏡頭只需要回答「哪根手指按下去」，不必猜指尖落在哪個座標。手舉在空中或放在桌上都可以，看的是手指的動作。
 畫面上的琴鍵是依指尖位置畫出來的，只負責讓人看懂，不參與判斷。
 
 ## 頁面
@@ -27,11 +27,11 @@
 
 ```
 camera（MediaPipe）→ handModel（左右手）→ tapDetector（哪根手指敲了）→ practice
-                                          keybed（畫桌面琴鍵）   ├ judge（等你彈／跟拍／診斷）
+                                                               ├ judge（等你彈／跟拍／診斷）
 content（曲目、課程）→ theory（簡譜 → 樂譜事件）→ staff（五線譜）   └ plan / store / share
 ```
 
-`tapDetector`、`handModel`、`keybed`、`judge`、`theory`、`plan`、`share` 都是純函數，測試在 `test/studio/`。
+`tapDetector`、`handModel`、`judge`、`theory`、`plan`、`share` 都是純函數，測試在 `test/studio/`。
 
 - 加曲子：`content.js` 的 `PIECES`，旋律用簡譜 1–5。測試會檢查每小節是不是四拍。
 - 調敲擊靈敏度：`tapDetector.js` 的 `TAP_DEFAULTS`。

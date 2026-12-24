@@ -73,7 +73,7 @@ form.addEventListener('submit', (e) => {
   if (!refresh()) { err.focus(); return; }
   const { hw } = current();
   const url = appUrl(`#/hw=${encodeHomework(hw)}`);
-  const msg = `${hw.who ? `${hw.who}的` : ''}鋼琴作業：${hw.title}\n${hw.note ? `${hw.note}\n` : ''}點開就能練，沒有琴也可以在桌上彈：\n${url}`;
+  const msg = `${hw.who ? `${hw.who}的` : ''}鋼琴作業：${hw.title}\n${hw.note ? `${hw.note}\n` : ''}點開就能練，沒有琴也能彈：\n${url}`;
   const ok = h('span', { class: 'note', 'aria-live': 'polite' });
   mount(output, h('h2', {}, '作業好了'), h('p', {}, '學生點開連結就能練，不用註冊。練完按「回報給老師」，你會收到一則訊息和一個連結。'),
     h('div', { class: 'row' }, h('a', { class: 'cta', href: lineShare(msg), target: '_blank', rel: 'noopener' }, '用 LINE 傳給學生'),
