@@ -83,7 +83,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const spb = 60 / st.bpm;
     const t0 = piano.now() + 0.25;
     for (const s of score.steps) for (const n of s.notes) piano.play(n.midi, { when: t0 + s.beat * spb, dur: Math.max(0.3, n.dur * spb * 0.95) });
-    say('先聽。眼睛看著譜，手指在桌上輕輕跟著想一次。');
+    say('先聽。眼睛看著譜，手指輕輕跟著想一次。');
     runClock(t0, spb, () => { say('聽完了，換你。'); st.running = false; stage.setTargets([]); renderControls(); });
   }
   /** 依音訊時鐘移動游標。 */
@@ -175,11 +175,11 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     wait();
   }
 
-  /** 第一次在桌上彈完四小節：這一刻要讓人知道自己做到了什麼。 */
+  /** 第一次彈完四小節：這一刻要讓人知道自己做到了什麼。 */
   function firstSong() {
-    const msg = `我剛剛沒有琴，直接在桌上彈了貝多芬的〈歡樂頌〉。你也試試看：\n${appUrl()}`;
+    const msg = `我剛剛沒有琴，只用鏡頭彈了貝多芬的〈歡樂頌〉。你也試試看：\n${appUrl()}`;
     showResult({
-      title: '你剛剛在桌上彈了貝多芬',
+      title: '你剛剛彈了貝多芬',
       how: '這是第九號交響曲〈歡樂頌〉的開頭。你只用了一隻手、五根手指，這正是鋼琴課第一個月的內容。',
       main: btn('從第一課開始', () => { location.hash = '#/l/l1'; }, true),
       side: btn('再彈一次', () => wait()),
@@ -250,7 +250,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
       how: pass && st.bpm >= goalBpm ? '目標速度也彈穩了。隔天再彈一次，才算真的記住。' : d.how,
       facts, main, side,
       extra: [
-        flat && h('p', { class: 'note' }, '手型提醒（僅供參考）：手指看起來有點躺平。想像手裡握著一顆小橘子，用指尖碰桌面。'),
+        flat && h('p', { class: 'note' }, '手型提醒（僅供參考）：手指看起來有點躺平。想像手裡握著一顆小橘子，用指尖按。'),
         cam && h('p', { class: 'note' }, `已自動扣掉鏡頭延遲約 ${Math.round(r.latency)} 毫秒。`),
         hw && hw.best && h('p', {}, h('button', { type: 'button', class: 'btn', onclick: report }, `回報給老師（練了 ${hw.tries} 次）`)),
         card && musicboxCard(card, 'result'),
@@ -393,7 +393,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const pick = (fn) => async () => { dlg.close(); dlg.remove(); await fn(); };
     const warn = h('p', { class: 'warn', role: 'alert' });
     mount(dlg, h('h2', {}, '你要用什麼彈？'),
-      h('button', { type: 'button', class: 'choice', onclick: pick(() => openCamera(true)) }, h('b', {}, '鏡頭 + 桌面'), h('span', {}, '沒有琴的時候。練手指、節奏和看譜。')),
+      h('button', { type: 'button', class: 'choice', onclick: pick(() => openCamera(true)) }, h('b', {}, '鏡頭'), h('span', {}, '沒有琴的時候。練手指、節奏和看譜。')),
       load().calib && h('button', { type: 'button', class: 'choice', onclick: pick(() => { save({ calib: null }); stage.detector.setThresholds('R', null); stage.detector.setThresholds('L', null); openCamera(false); }) }, h('b', {}, '重新校正鏡頭'), h('span', {}, '換了位置，或常常判斷錯的時候。')),
       h('button', { type: 'button', class: 'choice', onclick: pick(() => { setup?.close(); setup = null; stage.useKeys(); save({ input: 'keys' }); mount(stageBox, stage.el); build(); labelInput(); idle(); }) }, h('b', {}, '觸控 / 電腦鍵盤'), h('span', {}, '左手 A S D F V，右手 N J K L ;')),
       h('button', { type: 'button', class: 'choice', onclick: async () => {

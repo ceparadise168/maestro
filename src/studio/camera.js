@@ -102,7 +102,7 @@ export function createCamera(onFrame) {
       const before = performance.now();
       const res = engine.lm.detectForVideo(video, ts);
       cost = tune(performance.now() - before) ?? cost;
-      onFrame({ t: meta?.captureTime ?? now, video, width: video.videoWidth, height: video.videoHeight, hands: res.landmarks, worlds: res.worldLandmarks, slow: cost > 110 });
+      onFrame({ t: meta?.captureTime ?? now, video, width: video.videoWidth, height: video.videoHeight, hands: res.landmarks, worlds: res.worldLandmarks, labels: res.handedness.map(([c]) => (c && c.score > 0.8 ? c.categoryName[0] : null)), slow: cost > 110 });
     };
     let lastMedia = -1;
     function schedule() {

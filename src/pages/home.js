@@ -39,8 +39,8 @@ function route() {
   scrollTo(0, 0);
   if (hash.startsWith('/start')) {
     const l = findLesson('l4');
-    document.title = '在桌上彈第一首|Maestro';
-    close = openPractice({ root: app, piano, lesson: { ...l, title: '第一次在桌上彈琴', why: null }, start: { first: true } });
+    document.title = '彈第一首|Maestro';
+    close = openPractice({ root: app, piano, lesson: { ...l, title: '第一次彈琴', why: null }, start: { first: true } });
   } else if (hash.startsWith('/hw=')) {
     const hw = decodeHomework(hash.slice(4));
     if (!hw) return broken('作業');
