@@ -80,7 +80,7 @@ export function createStaff(score, { width, hands, hints }) {
       const bpb = score.beatsPerBar;
       for (let b = from * bpb; b < to * bpb; b++) {
         const bar = Math.floor(b / bpb) * bpb;
-        if (!list.some(({ s }) => s.beat >= bar - 1e-6 && s.beat < bar + bpb - 1e-6)) {
+        if (!list.some(({ s, n }) => s.beat < bar + bpb - 1e-6 && s.beat + n.dur > bar + 1e-6)) {
           if (b === bar) root.append(glyph('restW', LEFT + (b / bpb - from + 0.5) * mw - 5, yTop + GAP, 'ink'));
           continue;
         }

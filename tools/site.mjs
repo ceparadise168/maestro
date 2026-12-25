@@ -33,7 +33,7 @@ class Node {
   append(...kids) { this.kids.push(...kids); }
   toString() { return `<${this.tag}${Object.entries(this.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${this.kids.map((k) => (k instanceof Node ? k : esc(k))).join('')}</${this.tag}>`; }
 }
-function drawStaff(score, opt) {
+export function drawStaff(score, opt) {
   const saved = globalThis.document;
   globalThis.document = { createElementNS: (_, tag) => new Node(tag) };
   try { return String(createStaff(score, opt).el); } finally { globalThis.document = saved; }

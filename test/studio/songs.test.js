@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { LOCALES, setLocale } from '../../src/i18n/index.js';
 import { findLesson, resolvePiece } from '../../src/studio/content.js';
 import { buildScore } from '../../src/studio/theory.js';
-import { renderSite, sitemap, stripBar } from '../../tools/site.mjs';
+import { drawStaff, renderSite, sitemap, stripBar } from '../../tools/site.mjs';
 
 const load = async (id) => ({ ui: (await import(`../../src/i18n/${id}.js`)).default, copy: (await import(`../../src/i18n/pages/${id}.js`)).default });
 const LANGS = await Promise.all(LOCALES.map(async (l) => ({ ...l, ...(await load(l.id)) })));
@@ -42,6 +42,12 @@ describe('曲譜頁', () => {
         expect(pages[`${l.base.slice(1)}songs/${s.slug}/index.html`].match(/class="note"><(line|ellipse)/g).length, `${l.id} ${s.slug}`).toBe(notes * 2);
       }
     }
+  });
+  it('音延長到下一小節時不畫休止符；真的空的小節只畫一個', () => {
+    const rests = (R) => drawStaff(buildScore({ R }), { width: 640, hands: 'R', hints: 'none' }).match(/class="ink"/g).length - 1; // 扣掉譜號
+    expect(rests('1-------')).toBe(0);
+    expect(rests('1--- | 0---')).toBe(1);
+    expect(rests('1--- | 0 0 1-')).toBe(2);
   });
   it('簡譜寫法', () => { expect(stripBar('3. 2/ 2-')).toBe('<span>3·</span> <u>2</u> <span>2 –</span>'); });
   it('文案說的重複小節和樂譜相符（各語言的旋律版本不同）', () => {
