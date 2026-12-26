@@ -220,3 +220,104 @@ body[data-view="app"] { background: var(--cream); }
   .song-staff .slim { display: none; }
   .jianpu { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* 小節、進度與拍點跟著同一個時鐘移動。等待模式只在按下時更新。 */
+.practice-meter, .hw-progress {
+  display: flex; align-items: center; gap: var(--s3);
+  font-size: var(--fs-small); font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.practice-meter { padding-inline: var(--s2); }
+.practice progress { display: block; flex: 1; min-width: 32px; height: 12px; border: none; border-radius: var(--r-pill); overflow: hidden; appearance: none; background: var(--grape-2); }
+.practice progress::-webkit-progress-bar { background: var(--grape-2); }
+.practice progress::-webkit-progress-value { background: var(--grape); border-radius: var(--r-pill); }
+.practice progress::-moz-progress-bar { background: var(--grape); border-radius: var(--r-pill); }
+.beat-strip { display: flex; gap: var(--s1); }
+.beat-strip b { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--cream-2); }
+.beat-strip b.current { color: var(--white); background: var(--grape); box-shadow: var(--shine), var(--thick); }
+.hw-progress { max-width: 320px; margin-top: var(--s1); }
+.practice > *, .practice .stage, .practice .kb, #hw-form > * { min-width: 0; }
+.key kbd { font: 900 var(--fs-small)/1.5 var(--display); }
+.practice .status:empty { display: none; }
+.listening-tempo { gap: var(--s2); }
+#hw-form .teacher-tips { display: grid; gap: var(--s2); margin-top: calc(-1 * var(--s3)); }
+.tip-option { display: flex; text-align: start; align-items: center; gap: var(--s2); font-size: var(--fs-small); line-height: 1.5; min-height: var(--tap); border: 0; border-radius: var(--r-pill); padding: var(--s2) var(--s4); cursor: pointer; background: var(--cyan-2); }
+.tip-option b { font-size: var(--fs-h3); }
+.tip-option:hover { background: var(--cyan); }
+.tip-option:active { box-shadow: var(--clay-down); }
+.tip-option:disabled { opacity: .6; cursor: default; }
+.preview-meta { font-weight: 900; color: var(--grape); font-variant-numeric: tabular-nums; }
+.preview-meta + #preview { margin-top: calc(-1 * var(--s4)); max-height: 360px; }
+#hw-form [aria-invalid="true"] { border-color: var(--fix); }
+#hw-form input, #hw-form textarea, #hw-form select, #hw-form label { min-width: 0; }
+@media (max-width: 600px) {
+  .practice { gap: var(--s2); padding-inline: var(--s3); }
+  .practice .staff-box { max-height: min(270px, 28svh); }
+  .key { height: clamp(148px, 21svh, 188px); }
+  .keys:has(.kb + .kb) { flex-direction: column-reverse; }
+  .keys:has(.kb + .kb) .kb { width: 100%; }
+  .keys:not(.strip):has(.kb + .kb) .key { height: 108px; padding-bottom: 10px; }
+  .keys:has(.kb + .kb) .key .mon { bottom: 36px; width: 62px; margin-left: -31px; }
+  .keys:has(.kb + .kb) .key-name:empty { display: none; }
+  .keys:has(.kb + .kb) .key-name { font-size: 12px; }
+  .stage-box .panel { padding: var(--s4); }
+  .status { font-size: var(--fs-body); }
+  .practice .result { padding: var(--s4); }
+  .result-top { grid-template-columns: minmax(0, 1fr) 56px; }
+  .result h2 { font-size: 22px; }
+  .result .how { font-size: var(--fs-body); }
+  .pagehead.teacher { padding-bottom: var(--s5); }
+  .pagehead.teacher .duo { grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: var(--s2); padding-inline: var(--s4); }
+  .pagehead.teacher .lead { font-size: var(--fs-body); }
+  .pagehead.teacher .mon { width: 74%; margin-inline: -12%; }
+  #hw-form { gap: var(--s4); }
+  #hw-form .teacher-tips { margin-top: 0; }
+  #hw-form .pair { gap: var(--s2); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .practice-meter { grid-column: 1; }
+  .practice .stage-box { grid-row: 3 / span 3; }
+}
+
+/* 入口直接通往四種不同的練習，號碼沿用原課次。 */
+.quick-lessons { background: var(--plum); color: var(--white); }
+.quick-lessons > div { max-width: calc(var(--page) + 48px); margin: auto; padding: var(--s4) var(--s5); display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s3); }
+.quick-lessons a { display: flex; align-items: center; gap: var(--s3); text-decoration: none; min-height: 52px; padding: var(--s1) var(--s2); font-weight: 900; line-height: 1.35; }
+.quick-lessons a:hover { color: var(--pink); }
+.quick-lessons :focus-visible { outline-color: var(--white); }
+.lesson-num { color: var(--cyan); font-size: var(--fs-h3); font-variant-numeric: tabular-nums; }
+.try-keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .try-keys { display: flex; gap: var(--s2); margin-top: var(--s1); }
+  .try-keys span { display: flex; align-items: center; gap: 5px; font-size: var(--fs-small); font-weight: 900; }
+  .try-keys kbd { background: var(--pink-2); border-radius: 8px; font: inherit; padding: 1px 7px; box-shadow: var(--shine), var(--thick); }
+  .try-keys .current kbd { background: var(--plum); color: var(--white); }
+}
+@media (min-width: 960px) {
+  .stage3d { margin: 0 -26px 0 0; }
+  .hero-text .lead { max-width: 25em; }
+}
+@media (max-width: 960px) {
+  .quick-lessons > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); padding: var(--s3); }
+  .quick-lessons a { gap: var(--s2); font-size: var(--fs-small); }
+}
+@media (max-width:600px) {
+  .hero-text .row { gap: var(--s2); }
+  .hero-text .row .btn, .hero-text .row .cta { min-height: 52px; font-size: var(--fs-body); padding-inline: var(--s4); }
+  .keys:has(.kb + .kb) .key .chip { position: relative; }
+  .keys:has(.kb + .kb) .key kbd { display: none; }
+  .keys:has(.kb + .kb) .key .mon { bottom: 42px; }
+  .keys:has(.kb + .kb) .key:has(.key-name:not(:empty)) .mon { bottom: 52px; }
+  .key .mon { bottom: 68px; width: min(140%, 92px); margin-left: calc(min(140%, 92px) / -2); }
+  .keys:has(.kb + .kb) .kb { grid-template-columns: 24px repeat(5, minmax(0, 1fr)); align-items: center; }
+  .keys:has(.kb + .kb) .kb::before { content: attr(data-hand); font-size: var(--fs-small); font-weight: 900; color: var(--white); text-align: center; line-height: 1.2; }
+  .keys:has(.kb + .kb) .kb:lang(en)::before,
+  .keys:has(.kb + .kb) .kb:lang(fr)::before,
+  .keys:has(.kb + .kb) .kb:lang(es)::before,
+  .keys:has(.kb + .kb) .kb:lang(de)::before { writing-mode: vertical-rl; }
+  .keys.strip:has(.kb + .kb) .key { flex-direction: column; gap: 0; }
+  .key .chip { position: relative; }
+}
+
+@media (max-width:600px) and (pointer:fine) {
+  .keys:not(:has(.kb + .kb)) .key .mon { bottom: 85px; }
+}

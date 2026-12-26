@@ -4,7 +4,7 @@ import { h, mount } from './dom.js';
 import { LESSONS, extraSongs, findLesson } from './content.js';
 import { buildScore, midiFor, noteName } from './theory.js';
 import { PIECES } from './content.js';
-import { KEYMAP } from './stage.js';
+import { KEYMAP, KEYCAP } from './stage.js';
 import { load, dayKey, practiceDays } from './store.js';
 import { todayPlan } from './plan.js';
 
@@ -21,10 +21,18 @@ export function createTryout(root, piano, stage = () => null) {
   mount(bar, steps.map((s) => h('i', { 'data-f': s.notes[0].finger })));
   let i = 0;
   let timers = [];
+  const original = line.textContent;
+  const keyGuide = h('div', { class: 'try-keys', 'aria-hidden': 'true' }, fingers.map((g) => {
+    const finger = Number(g.dataset.finger);
+    const key = 'R' + finger;
+    return h('span', {}, h('kbd', {}, L.keycap[key] || KEYCAP[key]), noteName(midiFor('R', finger)));
+  }));
+  bar.after(keyGuide);
   const paint = () => {
     const want = !timers.length && i < steps.length ? steps[i].notes[0].finger : 0;
     fingers.forEach((g) => g.classList.toggle('want', Number(g.dataset.finger) === want));
     [...bar.children].forEach((d, k) => d.classList.toggle('on', k < i));
+    [...keyGuide.children].forEach((g, k) => g.classList.toggle('current', k + 1 === want));
     stage()?.want(want);
   };
   const sing = (f) => { piano.play(midiFor('R', f)); stage()?.sing(f); };
@@ -43,7 +51,7 @@ export function createTryout(root, piano, stage = () => null) {
     paint();
   }
   auto.addEventListener('click', async () => {
-    if (timers.length) { stopAuto(); i = 0; paint(); return; }
+    if (timers.length) { stopAuto(); i = 0; line.textContent = original; paint(); return; }
     auto.textContent = L.home.stop;
     i = 0;
     line.textContent = L.home.auto;
@@ -69,7 +77,7 @@ export function createTryout(root, piano, stage = () => null) {
     if (m && m[0] === 'R') hit(m[1]);
   });
   paint();
-  return { stop() { if (timers.length) { stopAuto(); i = 0; paint(); } }, paint };
+  return { stop() { if (timers.length) { stopAuto(); i = 0; line.textContent = original; paint(); } }, paint };
 }
 
 const planHref = (p) => `#/l/${p.id}${p.bar != null ? `/${p.bar + 1}` : ''}`;
@@ -97,7 +105,7 @@ export function renderLessons(root) {
   const s = load();
   const item = (l, n) => h('li', {}, h('a', { href: `#/l/${l.id}` },
     h('span', { class: `chip num${s.passed[l.id] ? ' done' : ''}`, 'aria-hidden': 'true' }, s.passed[l.id] ? L.done : n),
-    h('span', {}, h('b', {}, l.title), h('span', { class: 'note' }, s.best[l.id] ? L.home.best(s.best[l.id].bpm) : L.hands[l.hands]))));
+    h('span', {}, h('b', {}, l.title), h('span', { class: 'note' }, s.best[l.id]?.bpm ? L.home.best(s.best[l.id].bpm) : L.hands[l.hands]))));
   const stages = [...new Set(LESSONS.map((l) => l.stage))];
   mount(root,
     stages.map((st) => h('div', { class: 'stage-group' }, h('h3', {}, L.stages[st]), h('ol', { class: 'lessons' }, LESSONS.filter((l) => l.stage === st).map((l) => item(l, String(LESSONS.indexOf(l) + 1)))))),

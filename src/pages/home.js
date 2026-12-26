@@ -25,7 +25,7 @@ export function start() {
     close = null;
     let hash = location.hash.slice(1);
     try { hash = decodeURIComponent(hash); } catch { /* 網址裡有壞掉的 % */ }
-    const isApp = /^\/(l\/|start|hw=|report=)/.test(hash);
+    const isApp = /^\/(l\/|keys|start|hw=|report=)/.test(hash);
     if (isApp && !landing.hidden) homeScroll = scrollY;
     landing.hidden = isApp;
     app.hidden = !isApp;
@@ -41,7 +41,11 @@ export function start() {
     }
     tryout.stop();
     scrollTo(0, 0);
-    if (hash.startsWith('/start')) {
+    if (hash === '/keys') {
+      const lesson = findLesson('l1');
+      document.title = `${lesson.title}|Maestro`;
+      close = openPractice({ root: app, piano, lesson, start: { keys: true } });
+    } else if (hash.startsWith('/start')) {
       const l = findLesson('l4');
       document.title = `${L.route.docFirst}|Maestro`;
       close = openPractice({ root: app, piano, lesson: { ...l, title: L.route.firstTitle, why: null }, start: { first: true } });

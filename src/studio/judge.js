@@ -172,3 +172,14 @@ export function diagnose(r, score) {
   if (bars < 0) return null;
   return { kind: 'pass', title: J.pass[0], how: J.pass[1](r.bpm + 8), faster: r.bpm + 8 };
 }
+
+
+/** 同一個音連按幾次都算同一處，次數相同時保留先卡住的小節。 */
+export function mostMissedMeasure(mistakes) {
+  const byBar = new Map();
+  for (const { measure, index } of mistakes) {
+    if (!byBar.has(measure)) byBar.set(measure, new Set());
+    byBar.get(measure).add(index);
+  }
+  return [...byBar].sort((a, b) => b[1].size - a[1].size)[0]?.[0];
+}
