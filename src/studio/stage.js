@@ -118,7 +118,7 @@ export function createStage({ onTap, onHands }) {
   const keyEls = new Map();
   function renderKeys() {
     keyEls.clear();
-    mount(keys, shown().map((hand) => h('div', { class: `kb kb-${hand}`, role: 'group', 'aria-label': L.stage.keys(handName(hand)) },
+    mount(keys, shown().map((hand) => h('div', { class: `kb kb-${hand}`, role: 'group', 'data-hand': handName(hand), 'aria-label': L.stage.keys(handName(hand)) },
       (hand === 'R' ? [1, 2, 3, 4, 5] : [5, 4, 3, 2, 1]).map((f) => {
         const midi = midiFor(hand, f, state.position);
         const b = h('button', { type: 'button', class: 'key', 'data-f': f, 'aria-label': L.stage.key(handName(hand), f, noteName(midi)), onpointerdown: (e) => { e.preventDefault(); emit(hand, f, e.timeStamp || performance.now(), 'touch'); }, onclick: (e) => { if (e.detail === 0) emit(hand, f, performance.now(), 'touch'); } },
@@ -174,6 +174,7 @@ export function createStage({ onTap, onHands }) {
     say(msg) { camMsg.textContent = msg || ''; camMsg.hidden = !msg; },
     async useCamera() {
       await camera.start();
+      midiOff?.(); midiOff = null;
       if (dead) { camera.stop(); return; }
       state.source = 'camera';
       camBox.hidden = false;
@@ -181,6 +182,7 @@ export function createStage({ onTap, onHands }) {
       detector.reset();
     },
     useKeys() {
+      midiOff?.(); midiOff = null;
       camera.stop();
       state.source = 'keys';
       camBox.hidden = true;
@@ -193,7 +195,8 @@ export function createStage({ onTap, onHands }) {
       try { access = await navigator.requestMIDIAccess(); } catch { throw new Error(L.stage.midiDenied); }
       const inputs = [...access.inputs.values()];
       if (!inputs.length) throw new Error(L.stage.midiNone);
-      midiOff?.();
+      if (dead) return;
+      api.useKeys();
       const on = (e) => {
         const [st, note, vel] = e.data;
         if ((st & 0xf0) !== 0x90 || !vel) return;
@@ -202,7 +205,6 @@ export function createStage({ onTap, onHands }) {
       inputs.forEach((i) => i.addEventListener('midimessage', on));
       inputs.forEach((i) => i.open?.());
       midiOff = () => inputs.forEach((i) => i.removeEventListener('midimessage', on));
-      api.useKeys();
       state.source = 'midi';
       return inputs[0].name;
     },

@@ -175,11 +175,18 @@ ${[1, 2, 3, 4, 5].map((f) => `            <button type="button" data-finger="${f
         </div>
         <div class="hero-text">
           <p class="lead">${H.lead}</p>
-          <p class="row"><a class="cta" href="#/start">${H.cta}</a><a class="link" href="#/l/l1">${H.alt}</a></p>
+          <p class="row"><a class="cta" href="#/start">${H.cta}</a><a class="btn" href="#/keys">${H.alt}</a></p>
           <p class="note">${H.note}</p>
         </div>
       </section>
     </div>
+
+    <nav class="quick-lessons" aria-label="${C.nav.lessons}">
+      <div>${['l1','l2','l7','l10'].map((id) => {
+        const lesson = findLesson(id);
+        return `<a href="#/l/${id}"><span class="lesson-num">${id.slice(1).padStart(2, '0')}</span><span>${esc(lesson.title)}</span></a>`;
+      }).join('')}</div>
+    </nav>
 
     <section id="today" class="band on-yellow today" hidden></section>
 
@@ -299,7 +306,7 @@ ${T.points.map(([b, s]) => `        <li><b>${b}</b>${gap}${s}</li>`).join('\n')}
 ${G.ten[1].map(([b, s]) => `      <li><b>${b}</b>${gap}${s}</li>`).join('\n')}
     </ol>
     <p>${G.ten[2]}</p>
-    <p class="row"><a class="cta" href="${B}#/start">${C.home.cta}</a></p>
+    <p class="row"><a class="cta" href="${B}#/start">${C.home.cta}</a><a class="link" href="${B}#/keys">${C.home.alt}</a></p>
 
     <h2>${G.faq[0]}</h2>
 ${G.faq[1].map(([q, a]) => `    <h3>${q}</h3>\n    <p>${a}</p>`).join('\n')}${G.more ? `

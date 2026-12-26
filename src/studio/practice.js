@@ -5,8 +5,8 @@
 import { L, base as homeUrl } from '../i18n/index.js';
 import { h, mount, creature } from './dom.js';
 import { buildScore, sliceScore, midiFor, fingerName, handName, noteName } from './theory.js';
-import { resolvePiece, LESSONS } from './content.js';
-import { createWaitSession, judgeTempo, diagnose, isPass } from './judge.js';
+import { resolvePiece, findLesson, LESSONS } from './content.js';
+import { mostMissedMeasure, createWaitSession, judgeTempo, diagnose, isPass } from './judge.js';
 import { createStaff } from './staff.js';
 import { createStage } from './stage.js';
 import { runSetup } from './setup.js';
@@ -21,13 +21,13 @@ const clampBpm = (b) => Math.max(40, Math.min(160, Math.round(b)));
  * @param {HTMLElement} o.root
  * @param {object} o.lesson { id, title, piece | custom, hands, hints, why?, tips? }
  * @param {object} [o.homework] 老師出的作業
- * @param {{bar?:number, first?:boolean}} [o.start]
+ * @param {{bar?:number, first?:boolean, keys?:boolean}} [o.start]
  */
 export function openPractice({ root, piano, lesson, homework, start = {} }) {
   const T = L.practice;
   const piece = lesson.custom || resolvePiece(lesson.piece);
   const reading = lesson.hints === 'none';
-  const canSplit = lesson.hands === 'both';
+  const canSplit = lesson.hands === 'both' && ['R', 'L'].every((hand) => buildScore(piece, hand).steps.length);
   const goalBpm = homework ? homework.bpm : piece.bpm;
   const st = { mode: load().passed[lesson.id] || reading ? 'wait' : 'listen', hands: lesson.hands, range: null, bpm: clampBpm(goalBpm * 0.8), drill: null, running: false };
   if (start.first) st.range = [0, 3];
@@ -49,6 +49,22 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
   const staffBox = h('div', { class: 'staff-box', tabindex: 0, 'aria-label': T.sheet });
   const stageBox = h('div', { class: 'stage-box' });
   const status = h('p', { class: 'status', 'aria-live': 'polite' });
+  const position = h('span', { class: 'progress-label' });
+  const progress = h('progress', { 'aria-label': T.sheet });
+  const beatStrip = h('span', { class: 'beat-strip', 'aria-hidden': 'true' });
+  const meter = h('div', { class: 'practice-meter' }, position, progress, beatStrip);
+  function showPosition(index) {
+    const step = score.steps[index];
+    if (!step) return;
+    const bar = L.home.bar(step.measure + 1).replace(/^[,，、・· ]+/, '');
+    position.textContent = bar;
+    progress.max = score.steps.length;
+    progress.value = index + 1;
+    progress.setAttribute('aria-valuetext', bar);
+  }
+  function pulse(beat) {
+    Array.from(beatStrip.children).forEach((node, i) => node.classList.toggle('current', i === beat));
+  }
   const controls = h('div', { class: 'controls' });
   const result = h('section', { class: 'result', hidden: true, 'aria-live': 'polite' });
   const inputBtn = h('button', { type: 'button', class: 'btn small', onclick: chooseInput });
@@ -64,6 +80,8 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     score = st.range ? sliceScore(base, st.range[0], Math.min(st.range[1], base.measures - 1)) : base;
     stage.configure({ strict: false, hands: st.hands, position: score.position, hints: lesson.hints });
     drawStaff();
+    mount(beatStrip, Array.from({ length: score.beatsPerBar }, (_, i) => h('b', {}, String(i + 1))));
+    showPosition(0);
   }
   function drawStaff() {
     staff = createStaff(score, { width: Math.max(300, Math.min(960, staffBox.clientWidth || root.clientWidth || 360)), hands: st.hands, hints: lesson.hints });
@@ -86,16 +104,23 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const t0 = piano.now() + 0.25;
     for (const s of score.steps) for (const n of s.notes) piano.play(n.midi, { when: t0 + s.beat * spb, dur: Math.max(0.3, n.dur * spb * 0.95) });
     say(T.listening);
-    runClock(t0, spb, () => { say(T.listened); st.running = false; stage.setTargets([]); renderControls(); });
+    runClock(t0, spb, () => { say(T.listened); st.mode = 'wait'; pulse(-1); staff.setCurrent(-1); st.running = false; stage.setTargets([]); renderControls(); });
   }
   /** 依音訊時鐘移動游標。 */
   function runClock(t0, spb, onEnd, onStep) {
     let i = -1;
     let raf = 0;
+    let lastBeat = -1;
     const loop = () => {
       const beat = (piano.now() - t0) / spb;
+      const tick = Math.floor(beat);
+      if (tick >= 0 && tick !== lastBeat) {
+        lastBeat = tick;
+        pulse(tick % score.beatsPerBar);
+      }
       while (i + 1 < score.steps.length && score.steps[i + 1].beat <= beat + 0.04) {
         i++;
+        showPosition(i);
         follow(srcIndex(score.steps[i]));
         stage.setTargets(score.steps[i].notes, !reading);
         onStep?.(i);
@@ -111,6 +136,8 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     stop();
     piano.unlock();
     st.mode = mode;
+    showPosition(0);
+    pulse(-1);
     st.running = true;
     result.hidden = true;
     stageBox.hidden = false;
@@ -127,6 +154,8 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     let wrongHere = 0;
     const aim = () => {
       const step = score.steps[s.index];
+      showPosition(s.index);
+      pulse(Math.floor(step.beat) % score.beatsPerBar);
       follow(srcIndex(step));
       stage.setTargets(s.expected(), !reading || wrongHere >= 2);
       const want = s.expected();
@@ -140,7 +169,8 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
       if (!r.ok) {
         wrongHere++;
         aim();
-        if (r.want) say(reading ? (wrongHere < 2 ? T.readWrong(noteName(midiFor(t.hand, t.finger, score.position))) : T.readAnswer(r.want.finger, noteName(r.want.midi))) : T.wrong(t.finger, r.want.finger));
+        if (r.want && r.want.hand !== t.hand) say(T.want(handName(r.want.hand), r.want.finger, fingerName(r.want.finger)));
+        else if (r.want) say(reading ? (wrongHere < 2 ? T.readWrong(noteName(midiFor(t.hand, t.finger, score.position))) : T.readAnswer(r.want.finger, noteName(r.want.midi))) : T.wrong(t.finger, r.want.finger));
         return;
       }
       if (r.advanced) {
@@ -160,15 +190,42 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const acc = 1 - wrongSteps / notes;
     const pass = acc >= 0.85;
     record({ id: lesson.id, accuracy: acc, seconds, full: reading && !st.range, pass, bpm: 0 });
-    const worst = [...s.mistakes.reduce((m, x) => m.set(`${x.hand}${x.want}`, (m.get(`${x.hand}${x.want}`) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0];
+    const worst = [...s.mistakes.reduce((m, x) => m.set(`${x.wantHand}${x.want}`, (m.get(`${x.wantHand}${x.want}`) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0];
     if (start.first && !st.firstDone) { st.firstDone = true; return firstSong(); }
-    const again = btn(T.again, () => (reading ? reroll() : wait()));
+    const next = reading && pass ? nextButton() : null;
+    const again = btn(T.again, reading ? reroll : wait, !pass || (reading && !next));
+    // 不計時練習也能直接重練最常卡住的小節，先找對手指，再回原段落。
+    const trouble = mostMissedMeasure(s.mistakes);
+    const retryBar = trouble != null && score.measures > 1 && !reading && !st.drill
+      ? btn(T.onlyBar(trouble + 1), () => {
+          st.resumeRange = st.range;
+          st.range = [trouble, trouble];
+          build();
+          wait();
+        }) : null;
+    const resume = 'resumeRange' in st && btn(T.rejoin, () => {
+      st.range = st.resumeRange;
+      delete st.resumeRange;
+      build();
+      wait();
+    }, pass);
+    let main = again;
+    let side = null;
+    if (reading) {
+      if (next) { main = next; side = again; }
+    } else if (resume) {
+      main = pass ? resume : again;
+      side = pass ? again : resume;
+    } else {
+      const followBeat = btn(T.addBeat, tempo, pass);
+      main = pass ? followBeat : again;
+      side = retryBar || (pass ? again : followBeat);
+    }
     showResult({
       title: reading ? (pass ? T.readPass : T.readMore) : pass ? T.waitPass : T.waitMore,
       how: worst ? T.worst(handName(worst[0][0]), worst[0][1], fingerName(worst[0][1]), worst[1]) : T.flawless,
       facts: [[`${notes - wrongSteps} / ${notes}`, T.firstTry]],
-      main: reading ? (pass ? nextButton() || again : again) : pass ? btn(T.addBeat, () => tempo(), true) : again,
-      side: reading ? (pass ? again : null) : pass ? again : btn(T.addBeat, () => tempo()),
+      main, side,
     });
   }
   function reroll() {
@@ -203,7 +260,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     stage.setTargets(score.steps[0].notes, !reading);
     follow(srcIndex(score.steps[0]));
     const timers = [];
-    for (let b = 0; b < count; b++) timers.push(setTimeout(() => say(T.count(b + 1, b === count - 1)), 350 + b * spb * 1000));
+    for (let b = 0; b < count; b++) timers.push(setTimeout(() => { pulse(b); say(T.count(b + 1, b === count - 1)); }, 350 + b * spb * 1000));
     const startAt = Date.now();
     runClock(t0, spb, () => {
       // 多等一下，收最後一個音（鏡頭有延遲）
@@ -223,12 +280,17 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const whole = !st.range && st.hands === lesson.hands;
     const pass = isPass(r);
     const d = diagnose(r, score);
+    if (d.kind === 'silent' && !cam) d.how = stage.source === 'keys' ? T.keysOpt[1] : T.midi[1];
     if (st.drill) return drillDone(pass, d, r, seconds);
     const weakBar = d.drill ? d.drill.from : undefined;
     if (weakBar != null) weakCount[weakBar] = (weakCount[weakBar] || 0) + 1;
-    record({ id: lesson.id, bpm: st.bpm, accuracy: r.accuracy, onTime: r.onTime, seconds, full: whole, pass: pass && st.bpm >= clampBpm(goalBpm * 0.8), weakBar });
+    // 老師指定的單手作業可回報，但不能代替整課的雙手練習。
+    const assignedPart = homework?.lessonId && findLesson(homework.lessonId)?.hands !== lesson.hands;
+    record({ id: lesson.id, bpm: st.bpm, accuracy: r.accuracy, onTime: r.onTime, seconds, full: whole && !assignedPart, pass: pass && st.bpm >= clampBpm(goalBpm * 0.8), weakBar: assignedPart ? undefined : weakBar });
     if (hw && whole) {
       hw.tries++;
+      hwProgress.value = Math.min(hw.tries, homework.times);
+      hwCount.textContent = `${hw.tries} / ${homework.times}`;
       const bars = Array.from({ length: score.measures }, (_, m) => { const l = r.notes.filter((n) => n.measure === m); return l.length ? Math.round((100 * l.filter((n) => n.state === 'ok').length) / l.length) : 100; });
       const cand = { accuracy: Math.round(r.accuracy * 100), onTime: Math.round(r.onTime * 100), bpm: st.bpm, finding: d.title, bars, pass };
       const val = (x) => (x.pass ? 1000 + x.bpm : x.accuracy);
@@ -314,6 +376,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
   function showResult({ title, how, facts, main, side, extra, happy = 3 }) {
     if (gone) return;
     st.running = false;
+    pulse(-1);
     say('');
     mount(result, h('div', { class: 'result-top' }, h('div', {}, h('h2', { tabindex: -1 }, title), how && h('p', { class: 'how' }, how)), creature(happy, { sing: true })),
       facts && h('dl', { class: 'facts' }, facts.map(([v, k]) => h('div', {}, h('dd', {}, v), h('dt', {}, k)))),
@@ -329,15 +392,29 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     result.hidden = true;
     stageBox.hidden = false;
     staff.clear();
+    pulse(-1);
+    showPosition(0);
     follow(srcIndex(score.steps[0]));
     say(reading ? T.idleRead : T.idle[st.mode]);
     renderControls();
   }
   function renderControls() {
-    if (setup) { mount(controls); return; }
-    if (st.running) { mount(controls, btn(T.stop, () => idle())); return; }
+    staffBox.hidden = !!setup;
+    meter.hidden = !!setup || !result.hidden;
+    if (setup || (reading && !result.hidden)) { mount(controls); return; }
+    if (st.running) {
+      mount(controls, btn(T.stop, idle));
+      return;
+    }
     const seg = (on, label, fn) => h('button', { type: 'button', class: 'seg', 'aria-pressed': String(on), onclick: fn }, label);
-    const re = (patch) => () => { Object.assign(st, patch); st.drill = null; build(); if (!score.steps.length) { st.range = null; build(); } idle(); };
+    const re = (patch) => () => {
+      if (st.drill) endDrill();
+      if ('resumeRange' in st) { st.range = st.resumeRange; delete st.resumeRange; }
+      Object.assign(st, patch);
+      build();
+      if (!score.steps.length) { st.range = null; build(); }
+      idle();
+    };
     const base = full();
     const phrases = [];
     if (base.measures > 4 && !reading) for (let i = 0; i < base.measures; i += 4) phrases.push([i, Math.min(i + 3, base.measures - 1)]);
@@ -346,6 +423,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const last = st.mode;
     const step = (n, label, mode, fn) => h('button', { type: 'button', class: `step${last === mode && result.hidden ? ' on' : ''}`, onclick: fn }, h('b', {}, n), label);
     mount(controls,
+      result.hidden && ('resumeRange' in st) && btn(T.rejoin, re({ range: st.resumeRange })),
       reading ? h('div', { class: 'steps' }, btn(T.start, () => wait(), true))
         : h('div', { class: 'steps' }, step('1', T.steps[0], 'listen', listen), step('2', T.steps[1], 'wait', wait), step('3', T.steps[2], 'tempo', tempo)),
       h('div', { class: 'opts' },
@@ -367,7 +445,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     const missing = needsCalib();
     const finishSetup = () => {
       setup = null; handsHandler = null; tapHandler = freePlay;
-      mount(stageBox, stage.el); build(); labelInput();
+      staffBox.hidden = false; mount(stageBox, stage.el); build(); labelInput();
       if (start.first) wait(); else idle();
     };
     if (auto && !missing.length) {
@@ -391,6 +469,7 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     inputBtn.textContent = T.input[stage.source];
   }
   function chooseInput() {
+    if (st.running) idle();
     const dlg = h('dialog', { class: 'dlg', 'aria-label': T.chooseAria });
     const pick = (fn) => async () => { dlg.close(); dlg.remove(); await fn(); };
     const warn = h('p', { class: 'warn', role: 'alert' });
@@ -407,21 +486,24 @@ export function openPractice({ root, piano, lesson, homework, start = {} }) {
     dlg.showModal();
   }
 
+  const hwProgress = homework && h('progress', { max: homework.times, value: 0, 'aria-label': T.steps[2] });
+  const hwCount = homework && h('b', {}, `0 / ${homework.times}`);
   const about = lesson.why && h('details', { class: 'about', open: !load().passed[lesson.id] && !start.first && innerHeight > 1000 },
     h('summary', {}, T.why), h('p', {}, lesson.why), h('ul', { class: 'plain' }, lesson.tips.map((t) => h('li', {}, t))));
   mount(root, h('div', { class: 'practice' },
     h('header', { class: 'p-head' }, h('a', { class: 'back', href: '#/' }, T.home), h('div', {}, h('h1', {}, lesson.title), piece.by && h('p', { class: 'note' }, piece.by)), inputBtn),
-    homework && h('div', { class: 'hw-note' }, h('b', {}, T.teacherSays(homework.who)), h('span', {}, homework.note || T.defaultNote), h('span', { class: 'note' }, T.target(homework.bpm, homework.times))),
-    about, staffBox, status, stageBox, result, controls));
+    homework && h('div', { class: 'hw-note' }, h('b', {}, T.teacherSays(homework.who)), h('span', {}, homework.note || T.defaultNote), h('span', { class: 'note' }, T.target(homework.bpm, homework.times)), h('div', { class: 'hw-progress' }, hwProgress, hwCount)),
+    about, staffBox, meter, status, stageBox, result, controls));
   mount(stageBox, stage.el);
   labelInput();
   tapHandler = freePlay;
   build();
   // 從「先修上次卡住的地方」進來：直接進入單小節練習，連續三次對了才算修好
-  if (start.bar != null && start.bar < full().measures) setDrill({ from: start.bar, to: start.bar, bpm: clampBpm(goalBpm * 0.75) });
+  if (start.bar != null && full().steps.some((step) => step.measure === start.bar)) setDrill({ from: start.bar, to: start.bar, bpm: clampBpm(goalBpm * 0.75) });
   idle();
   if (st.drill) say(T.drillIntro);
-  if (load().input === 'camera' || start.first) openCamera(!start.first);
+  if (start.keys) { save({ input: 'keys' }); wait(); }
+  else if (load().input === 'camera' || start.first) openCamera(!start.first);
 
   let w = staffBox.clientWidth;
   const onResize = () => { if (Math.abs(staffBox.clientWidth - w) < 8) return; w = staffBox.clientWidth; if (!st.running) { drawStaff(); staff.setCurrent(srcIndex(score.steps[0])); } };

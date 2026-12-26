@@ -1,7 +1,7 @@
 import '../design/index.css';
 import { L } from '../i18n/index.js';
 import { langHint } from './lang.js';
-import { mount } from '../studio/dom.js';
+import { h, mount } from '../studio/dom.js';
 import { findLesson, resolvePiece } from '../studio/content.js';
 import { buildScore } from '../studio/theory.js';
 import { createStaff } from '../studio/staff.js';
@@ -18,6 +18,19 @@ export function start() {
   let timers = [];
   let staff = null;
   let run = 0;
+  let speed = piece.bpm;
+  const tempo = h('div', { class: 'row listening-tempo', role: 'group', 'aria-label': L.practice.speed },
+    [Math.max(40, Math.round(piece.bpm * .75)), piece.bpm].map((bpm) => h('button', {
+      type: 'button', class: 'seg', 'aria-pressed': String(speed === bpm),
+      onclick: () => {
+        if (speed === bpm) return;
+        stop();
+        speed = bpm;
+        [...tempo.children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === bpm + ' BPM')));
+      },
+    }, bpm + ' BPM')));
+  btn.after(tempo);
+  window.addEventListener('pagehide', stop);
 
   function stop() {
     run++;
@@ -37,7 +50,7 @@ export function start() {
     const shown = [...box.children].find((el) => el.offsetParent);
     staff = createStaff(score, { width: shown.matches('.wide') ? 640 : 330, hands, hints: 'full' });
     mount(shown, staff.el);
-    const beat = 60 / piece.bpm;
+    const beat = 60 / speed;
     const t0 = piano.now() + 0.2;
     const perf0 = piano.toPerf(t0) - performance.now();
     for (const s of score.steps) {
